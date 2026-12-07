@@ -58,12 +58,14 @@ function DigitalTwinPanel({ src, label, caption, icon }) {
 
 export default function WaterSenseDive() {
   return (
-    <div id="water-sensor" className="mt-10 scroll-mt-20">
-      {/* Section header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-3">
-        <h2 className="legend legend-rule flex-1 min-w-[16rem] legend-module">
-          {data.title}
-        </h2>
+    <div id="water-sensor" className="section-rule mt-12 pt-6 scroll-mt-20">
+      {/* Section header: the site-wide numbered section head. The team sits
+          in the note on the right, so the title can be the thing itself. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-3">
+        <div>
+          <p className="section-no mb-1">§ 03</p>
+          <h2 className="section-title">Water-contact sensor</h2>
+        </div>
         <span className="legend" style={{ color: 'var(--text-muted)' }}>{data.team}</span>
       </div>
 

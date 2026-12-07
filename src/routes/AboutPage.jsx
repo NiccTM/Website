@@ -150,13 +150,13 @@ export default function AboutPage() {
 
           <Section n="03" title="Selected work">
             <Body>
-              A <Link to="/hardware/reference" style={{ color: 'var(--accent)' }}>10 V buried-Zener
+              A <Link to="/hardware/reference" style={{ color: 'var(--text-primary)' }}>10 V buried-Zener
               voltage reference</Link>, trimmed with a fixed metal-foil resistor network instead
               of a potentiometer, and characterised on an HP 3458A. A three-phase motor wound
               from scratch, where the winding sequence had to be redesigned after the first
               arrangement produced torque cancellation. A waste classifier that had to work on
               real rubbish rather than a curated demo set. On the software side,{' '}
-              <Link to="/projects" style={{ color: 'var(--accent)' }}>Tracesight and the other
+              <Link to="/projects" style={{ color: 'var(--text-primary)' }}>Tracesight and the other
               applications</Link> are where most of my testing discipline comes from.
             </Body>
           </Section>
@@ -186,13 +186,14 @@ export default function AboutPage() {
               that automates a measurement workflow can be as useful as a physical tool.
             </Body>
             <Body>
-              I use language models heavily for development and research, and I have spent real
-              time comparing models on coding, reasoning, context handling and cost rather than
-              taking provider claims at face value. What I think actually matters is the
-              workflow around them: specifications, bounded milestones, test suites, regression
-              checks and explicit approval gates for anything irreversible. AI is very good at
-              producing confident errors, so the useful skill is being able to tell whether what
-              came out is right.
+              I use language models heavily for development and research, this site included.
+              What makes that workable is the checking around them. About ninety automated
+              tests run before each release of this site, and many of them check claims rather
+              than code: the subwoofer phase sums on the home theatre page are recomputed from the
+              measured levels, the motor write-up cannot describe me as team lead, and the audio
+              pages cannot contain a device serial number or a file path. Anything irreversible,
+              like a release, waits for my approval. AI is very good at producing confident
+              errors, so the useful skill is being able to tell whether what came out is right.
             </Body>
           </Section>
         </div>
@@ -236,7 +237,7 @@ export default function AboutPage() {
             <Heading>Outside engineering</Heading>
             <p className="font-sans text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               Vinyl and high-fidelity audio, including digitisation and archival workflows.{' '}
-              <Link to="/hobbies?tab=photography" style={{ color: 'var(--accent)' }}>Photography</Link>,
+              <Link to="/hobbies?tab=photography" style={{ color: 'var(--text-primary)' }}>Photography</Link>,
               drones and helicopters, custom PC builds and home networking.
             </p>
           </div>

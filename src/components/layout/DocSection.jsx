@@ -1,5 +1,6 @@
-/* A numbered section of a technical document: the section number as a small
-   legend, a bold grotesk title, then the prose. Shared by the long-form routes
+/* A numbered section of a technical document: "§ 01" in the readout face, a
+   sentence-case grotesk title, then the prose (the site-wide section signature,
+   docs/design/DESIGN-FOUNDATIONS.md section 8). Shared by the long-form routes
    (reference, CD repair, about, colophon) so their headings stay identical.
 
    split  -- the title sits in a narrow left column and the prose runs in the
@@ -14,8 +15,8 @@
 export default function DocSection({ id, n, title, split = false, className = '', children }) {
   const label = (
     <>
-      <p aria-hidden="true" className="legend font-readout mb-2" style={{ color: 'var(--text-muted)' }}>{n}</p>
-      <h2 id={id} className={`font-display text-xl font-bold leading-snug${split ? '' : ' mb-3'}`} style={{ color: 'var(--text-primary)' }}>
+      <p aria-hidden="true" className="section-no mb-1">§ {n}</p>
+      <h2 id={id} className={`section-title${split ? '' : ' mb-3'}`}>
         {title}
       </h2>
     </>

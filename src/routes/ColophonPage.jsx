@@ -132,7 +132,28 @@ export default function ColophonPage() {
             </Body>
           </Section>
 
-          <Section n="02" title="Images">
+          <Section n="02" title="Design">
+            <Body>
+              The first version of this design treated the whole site as a piece of bench
+              equipment: a beige chassis, a raised panel around almost every block, and
+              navigation set as a row of selector keys. It was distinctive, but every page
+              ended up reading as equipment, and the Projects page put all eighteen entries in
+              cards of the same shape, so a full case study and a one-week experiment looked
+              equally important.
+            </Body>
+            <Body>
+              In December 2026 I set the same content three ways (a technical publication, a
+              dated field notebook, and the instrument version) and compared the renders. The
+              publication won: the page is now paper, sections are numbered and ruled like a
+              report, and panels, keys and display windows are kept for things that really are
+              instruments or controls, such as the PCB viewer, the 3458A reading and the
+              filters. Projects is now a list of case studies followed by one register of every
+              entry. The faint noise texture that sat over every page is gone too. Paper does
+              not need fake grain, and it cost a compositing layer on every scroll.
+            </Body>
+          </Section>
+
+          <Section n="03" title="Images">
             <Body>
               The photographs come off the camera at up to 16320 by 12240 pixels. None of
               that reaches your browser. A script walks the originals folder, which is
@@ -150,7 +171,7 @@ export default function ColophonPage() {
             </Body>
           </Section>
 
-          <Section n="03" title="Things that were wrong">
+          <Section n="04" title="Things that were wrong">
             <Body>
               A global rule capped every paragraph on the site at 72 characters. It was
               meant for prose and it applied to captions, spec values and button labels
@@ -176,7 +197,7 @@ export default function ColophonPage() {
             </Body>
           </Section>
 
-          <Section n="04" title="Weight">
+          <Section n="05" title="Weight">
             <Body>
               The icon font was the single largest asset on the site at 5.2 MB, because the
               full variable font ships unless you ask for a subset. Requesting only the
@@ -198,10 +219,11 @@ export default function ColophonPage() {
             </Body>
           </Section>
 
-          <Section n="05" title="Still on the list">
+          <Section n="06" title="Still on the list">
             <Body>
-              The repository is far larger than it should be, because full-resolution
-              originals are tracked in git history. Rate limiting is written and deployed
+              Full-resolution originals used to be tracked in the public repository; they
+              were taken out in November 2026, history included, and now live only in a
+              private one. Rate limiting is written and deployed
               for the classifier endpoint but inert until I set the credentials.
             </Body>
           </Section>
@@ -237,9 +259,9 @@ export default function ColophonPage() {
           <div>
             <Heading>Elsewhere</Heading>
             <p className="font-sans text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              The <Link to="/hardware/reference" style={{ color: 'var(--accent)' }}>voltage reference</Link>{' '}
+              The <Link to="/hardware/reference" style={{ color: 'var(--text-primary)' }}>voltage reference</Link>{' '}
               is the piece of work I would point at first.{' '}
-              <Link to="/about" style={{ color: 'var(--accent)' }}>About</Link> covers the rest.
+              <Link to="/about" style={{ color: 'var(--text-primary)' }}>About</Link> covers the rest.
             </p>
           </div>
         </div>

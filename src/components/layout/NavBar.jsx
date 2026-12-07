@@ -8,10 +8,13 @@ import { useHydrated } from '../../hooks/useHydrated'
  * route. Everything below is CSS. See the CSS REPLACEMENTS block in
  * styles/index.css.
  *
- * The bar is the instrument's top rail: the maker's plate on the left, a
- * bank of selector keys for the four sections, and a two-position MODE switch.
- * The labels stay plain words -- Projects, Hardware, Hobbies, About -- because
- * the hardware styling surrounds navigation, it does not rename it.
+ * The masthead of a publication (December 2026): the name on the left, the
+ * four sections as plain words with the current one underlined in ink, and
+ * the Lab/Night switch, which stays a two-key control because it is one.
+ * The October bar set the sections as a bank of selector keys; navigation is
+ * not a control panel, so they are links again (docs/design/
+ * DESIGN-FOUNDATIONS.md section 6). The pinstripe under the bar is kept as
+ * the site's one period element.
  */
 
 /* The voltage reference lives under Hardware as /hardware/reference, reached
@@ -78,13 +81,13 @@ function Wordmark({ onClick }) {
       style={{ color: 'var(--text-primary)' }}
       aria-label="Nic Piraino, home"
     >
-      <span className="legend" style={{ fontSize: '0.95rem', letterSpacing: '0.16em', fontWeight: 700 }}>
+      <span className="font-display" style={{ fontSize: '1.0625rem', fontWeight: 700 }}>
         Nic Piraino
       </span>
       {/* The maker's plate under a model name. Decorative restatement of the
           discipline, so it is hidden from the link's accessible name. */}
       <span aria-hidden="true" className="legend hidden sm:inline lg:hidden xl:inline" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem' }}>
-        Electrical Eng.
+        Electrical engineering
       </span>
     </NavLink>
   )
@@ -129,16 +132,13 @@ export default function NavBar() {
           {/* Desktop (lg up): the key bank and mode switch need ~1000px, so below
               1024 the Menu key is used -- at md (768) the switch was clipped. */}
           <div className="hidden lg:flex items-center gap-6">
-            {/* One continuous selector bank, not four loose buttons: the keys share
-                a tray and an edge, like a source selector on a front panel. */}
-            <div className="key-bank">
+            <ul className="flex items-center gap-7">
               {ROUTES.filter((r) => r.to !== '/').map(({ to, label }) => (
-                <NavLink key={to} to={to} className="key key-sm">
-                  <span aria-hidden="true" className={`lamp ${isSection(pathname, to) ? 'lamp-ok' : ''}`} />
-                  {label}
-                </NavLink>
+                <li key={to}>
+                  <NavLink to={to} className="masthead-link">{label}</NavLink>
+                </li>
               ))}
-            </div>
+            </ul>
             <span aria-hidden="true" className="w-px h-6" style={{ background: 'var(--seam)' }} />
             <ModeSwitch />
           </div>
@@ -178,21 +178,22 @@ export default function NavBar() {
         {/* A <nav> landmark of its own: the drawer renders outside the main
             <nav> above, and without one the mobile links would belong to no
             navigation landmark at all. */}
-        <nav id="mobile-nav" aria-label="Mobile navigation" className="flex flex-col px-5 py-4 gap-2">
+        <nav id="mobile-nav" aria-label="Mobile navigation" className="flex flex-col px-5 py-3">
           {ROUTES.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
               onClick={() => setOpen(false)}
-              className="key w-full"
-              style={{ justifyContent: 'flex-start' }}
+              aria-current={isSection(pathname, to) ? 'page' : undefined}
+              className="flex items-center justify-between min-h-[2.75rem] font-display text-lg"
+              style={{ color: 'var(--text-primary)', borderBottom: '1px solid var(--seam)', fontWeight: isSection(pathname, to) ? 700 : 500 }}
             >
-              <span aria-hidden="true" className={`lamp ${isSection(pathname, to) ? 'lamp-ok' : ''}`} />
               {label}
+              {isSection(pathname, to) && <span className="legend" style={{ color: 'var(--text-muted)' }}>Current</span>}
             </NavLink>
           ))}
-          <div aria-hidden="true" className="h-px my-2" style={{ background: 'var(--seam)' }} />
+          <div aria-hidden="true" className="h-3" />
           <ModeSwitch onChange={() => setOpen(false)} />
         </nav>
       </div>

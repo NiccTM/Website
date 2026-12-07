@@ -47,13 +47,11 @@ export default function ProjectVideo({
 
   return (
     <section
-      className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
+      className="relative z-10 px-5 py-8 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
     >
-      <h2
-        className="legend legend-rule mb-2 legend-module"
-      >
+      <h3 className="font-display font-bold text-xl mb-1" style={{ color: 'var(--text-primary)' }}>
         {title}
-      </h2>
+      </h3>
       <p className="font-mono-data mb-5" style={{ color: 'var(--text-muted)' }}>
         APSC 171 · Mechanical Team · SolidWorks assembly showcase
       </p>

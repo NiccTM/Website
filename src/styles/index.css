@@ -19,8 +19,9 @@
    Everything else is chassis, graphite and paper.
 
    Every text pairing below was measured, not eyeballed (WCAG 2.2 AA, 4.5:1):
-     LAB   text-muted #4A4B45  on recessed #C9C1B1  5.03:1 (worst case)
-     LAB   accent     #245030  on recessed #C9C1B1  5.2:1
+     LAB   text-muted #4A4B45  on recessed #E3DED3  6.57:1 (was 5.03:1 on #C9C1B1)
+     LAB   accent     #245030  on recessed #E3DED3  6.91:1
+     LAB   key edge   #8F8778  on key face #F7F4EE  3.24:1 (non-text, 3:1)
      NIGHT text-muted #A39D8E  on plate    #2D2F2A  5.01:1 (worst case)
      DISPLAY dim      #5E9A6B  on display  #07100C  5.8:1
 
@@ -33,17 +34,23 @@
   color-scheme: light;
 
   /* ── Chassis and panels ─────────────────────────────────────────────────── */
-  --chassis-bg:      #D8D1C3;
-  --chassis-border:  #B3AB9A;
-  --panel-bg:        #E0D9CC;
-  --panel-raised:    #E6E0D4;
-  --panel-recessed:  #C9C1B1;
-  --panel-plate:     #EFEBE3;
+  /* Paper, not chassis (December 2026, docs/design/DESIGN-FOUNDATIONS.md):
+     the page is a warm sheet and panels are kept for real instruments. The
+     October values were #D8D1C3 page, #E6E0D4 raised, #C9C1B1 recessed. */
+  --chassis-bg:      #EFEBE3;
+  --chassis-border:  #CFC8BA;
+  --panel-bg:        #E8E3D9;
+  --panel-raised:    #F7F4EE;
+  --panel-recessed:  #E3DED3;
+  --panel-plate:     #FBF9F5;
+  /* The ruled line between the sections of a page, as in a printed report.
+     Hairlines (--seam) separate entries inside a section. */
+  --rule-strong:     #1C1E1B;
   /* The 1px light/dark pair that makes a flat rectangle read as a moulded
      edge: highlight on the top lip, shade on the bottom. */
-  --bevel-hi:        rgba(255, 255, 255, 0.55);
-  --bevel-lo:        rgba(60, 50, 30, 0.18);
-  --seam:            rgba(60, 50, 30, 0.22);
+  --bevel-hi:        rgba(255, 255, 255, 0.7);
+  --bevel-lo:        rgba(60, 50, 30, 0.14);
+  --seam:            rgba(60, 50, 30, 0.2);
 
   /* ── Ink ────────────────────────────────────────────────────────────────── */
   --text-primary:    #1C1E1B;
@@ -67,9 +74,9 @@
   --display-fault:    #E0705F;
 
   /* ── Controls ───────────────────────────────────────────────────────────── */
-  --control-face:     #EDE8DE;
+  --control-face:     #F7F4EE;
   --control-edge:     #8F8778;
-  --control-selected: #CFC7B7;
+  --control-selected: #DCD5C8;
   --control-ink:      #1C1E1B;
   --lamp-off:         #9C9585;
   --focus-ring:       #1F5FA8;
@@ -94,6 +101,7 @@
   --panel-raised:    #252723;
   --panel-recessed:  #131412;
   --panel-plate:     #2D2F2A;
+  --rule-strong:     #8E897D;
   --bevel-hi:        rgba(255, 255, 255, 0.06);
   --bevel-lo:        rgba(0, 0, 0, 0.45);
   --seam:            rgba(0, 0, 0, 0.5);
@@ -220,9 +228,11 @@ p a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  text-decoration-color: rgb(var(--accent-rgb) / 0.55);
+  text-decoration-color: var(--text-muted);
 }
-p a:hover { text-decoration-color: var(--accent); }
+/* Ink, not green, since December 2026: green states "valid, measured" and
+   never decorates (DESIGN-FOUNDATIONS section 3). */
+p a:hover { text-decoration-color: currentColor; }
 
 /* Standalone text links (social row, footer plate). Hover is CSS rather than
    the onMouseEnter colour swaps these used to carry, so keyboard focus and
@@ -478,6 +488,15 @@ canvas, img, video, .no-theme-transition {
 }
 /* Suppress focus ring on mouse click -- only show on keyboard */
 :focus:not(:focus-visible) { outline: none; }
+/* A <video> with native controls never matches :focus or :focus-visible
+   itself: Chrome puts focus on its shadow controls, so only :focus-within
+   matches the element (measured). It also sits in an overflow-hidden frame
+   that would clip an outside ring. The motor video therefore had no visible
+   focus at all; it now shows an inset ring whenever focus is inside it. */
+video:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -4px;
+}
 
 /* ── Skip link (WCAG 2.4.1 Bypass Blocks, Level A) ────────────────────────── */
 /* Off-screen rather than display:none or visibility:hidden, both of which take
@@ -990,6 +1009,92 @@ html, body { overflow-x: hidden; max-width: 100vw; }
      before the spacing exception, without changing the row rhythm much. */
   .register-link { display: inline-block; padding: 0.2rem 0; text-decoration: underline; text-decoration-color: var(--text-muted); text-underline-offset: 0.2em; }
   .register-link:hover { text-decoration-color: currentColor; }
+  /* The project register's rows hold a photograph and a paragraph, so the
+     cells hang from the top rather than sharing a baseline with the image. */
+  .register-entries td { vertical-align: top; }
+  /* Figures that sit in columns line up digit for digit. */
+  .register, .spec-grid { font-variant-numeric: tabular-nums; }
+  /* No one-word last lines ("summer / 2027") in fact rows, standfirsts and
+     the register; browsers without text-wrap: pretty wrap as before. */
+  .register, .spec-grid, .standfirst, .section-note { text-wrap: pretty; }
+
+  /* ══ EDITORIAL PRIMITIVES (December 2026) ═════════════════════════════════
+     The page is a publication; these carry its structure. See
+     docs/design/DESIGN-FOUNDATIONS.md sections 4-8. */
+
+  /* A page section: a strong rule above, then "§ 01" and a sentence-case
+     title. With .section-split the label sits in the left 3 of 12 columns
+     and the content in the right 9 from lg up. */
+  .section-rule { border-top: 1px solid var(--rule-strong); }
+  .section-split { display: grid; gap: 1.25rem 2.5rem; }
+  @media (min-width: 1024px) {
+    .section-split { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+  }
+  .section-no {
+    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .section-title {
+    font-family: var(--font-grotesk);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .section-note { font-size: 0.9375rem; line-height: 1.6; color: var(--text-secondary); max-width: 34ch; }
+
+  /* The standfirst: the paragraph that says what a page is about, set
+     larger in the primary ink. */
+  .standfirst {
+    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.55rem);
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  /* A link that goes somewhere, set as text: underlined, with an arrow when
+     it leaves the section. Keys are for controls, not for destinations. */
+  .text-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    min-height: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--text-muted);
+  }
+  .text-link:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+  /* Masthead links: plain words, the current section underlined in ink. */
+  .masthead-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.1rem;
+    font-size: 0.9875rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .masthead-link:hover { color: var(--text-primary); border-bottom-color: var(--seam); }
+  .masthead-link[aria-current='page'] { color: var(--text-primary); border-bottom-color: var(--rule-strong); font-weight: 600; }
+
+  /* A result line: the sentence a reader will quote, ruled on its left in
+     the colour of its evidence class. */
+  .result-line { padding-left: 0.85rem; border-left: 3px solid var(--seam); }
+  .result-line[data-evidence='meas'] { border-left-color: var(--status-ok); }
+  .result-line[data-evidence='calc'],
+  .result-line[data-evidence='pred'] { border-left-color: var(--status-caution); }
+
+  /* A photograph or figure on the page itself, no bezel: a hairline frame
+     so a pale photograph does not dissolve into the paper. */
+  .figure-frame { border: 1px solid var(--seam); background: var(--panel-recessed); overflow: hidden; }
+  .figcap { font-family: var(--font-grotesk); font-weight: 460; font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary); }
 
   /* ── Route headers: one vocabulary, five compositions ────────────────────
      Projects, Hardware, Hobbies, About and Colophon used to open with the

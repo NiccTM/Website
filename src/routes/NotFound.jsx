@@ -28,16 +28,19 @@ export default function NotFound() {
       </h1>
 
       <p
-        className="font-sans mt-4 mb-8"
-        style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem', lineHeight: 1.6 }}
+        className="standfirst mt-4 mb-8 max-w-xl"
       >
-        Route not found. The requested resource is not present.
+        There is no page at this address. It may have moved when the site was
+        reorganised, or the link may have a typo.
       </p>
 
-      <Link to="/" className="key">
-        <span aria-hidden="true" className="material-symbols-rounded text-base">arrow_back</span>
-        Return home
-      </Link>
+      {/* Destinations, so text links (DESIGN-FOUNDATIONS): the home page and
+          the two routes most old links pointed into. */}
+      <nav aria-label="Where to go instead" className="flex flex-wrap gap-x-6 gap-y-2">
+        <Link to="/" className="text-link">Home page <span aria-hidden="true">→</span></Link>
+        <Link to="/projects" className="text-link">Projects <span aria-hidden="true">→</span></Link>
+        <Link to="/hardware" className="text-link">Hardware <span aria-hidden="true">→</span></Link>
+      </nav>
     </section>
   )
 }

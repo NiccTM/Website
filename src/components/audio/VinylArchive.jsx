@@ -172,9 +172,8 @@ export default function VinylArchive() {
       {/* Header */}
       <div className="flex items-end justify-between flex-wrap gap-3 mb-6">
         <div>
-          <h2 className="legend legend-module">
-            Vinyl Archive
-          </h2>
+          <p className="section-no mb-1">§ 05</p>
+          <h2 className="section-title">Vinyl archive</h2>
           <p className="font-mono-data mt-1" style={{ color: 'var(--text-muted)' }}>
             {loading
               ? 'Fetching collection\u2026'

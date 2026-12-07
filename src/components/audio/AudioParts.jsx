@@ -59,7 +59,7 @@ export function Related({ links }) {
       <ul className="flex flex-wrap gap-x-6 gap-y-1 list-none">
         {links.map(([label, to]) => (
           <li key={to}>
-            <Link to={to} className="inline-block py-1 underline underline-offset-[0.2em]" style={{ color: 'var(--accent)' }}>
+            <Link to={to} className="inline-block py-1 underline underline-offset-[0.2em]" style={{ color: 'var(--text-primary)' }}>
               {label}
             </Link>
           </li>

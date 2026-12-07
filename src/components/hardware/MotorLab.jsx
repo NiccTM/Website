@@ -9,58 +9,40 @@ import { MOTOR_SPECS, MOTOR_REVISIONS, MOTOR_MEDIA, MOTOR_CASE_STUDY_PATH } from
 // the same record, so a figure cannot be corrected on one and left wrong on the
 // other.
 
-// ─── Card ─────────────────────────────────────────────────────────────────────
-function ChallengeCard({ item, index }) {
+// ─── Revision row ─────────────────────────────────────────────────────────────
+/* One ruled row per revision: what changed, and the one figure that moved.
+   These were three boxed cards with a display strip and red/amber/green lamps,
+   which repeated the case study's diagnosis in instrument dress. The full
+   symptom / diagnosis / correction now lives only on /projects/bldc-motor;
+   this page keeps the change itself and points there. */
+function RevisionRow({ item, index }) {
   return (
-    /* A service card: the problem as found, the change made, and the one
-       number that moved. The lamp follows the record's `kind`: red for a real
-       failure of the first build, amber for the thermal margin, which was a
-       risk designed out rather than a failure seen. */
-    <article className="panel flex flex-col">
-      <header className="flex items-baseline justify-between gap-3 px-4 pt-3 pb-2" style={{ borderBottom: '1px solid var(--seam)' }}>
-        <h3 className="font-display text-base font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
+    <li className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]" style={{ borderTop: '1px solid var(--seam)' }}>
+      <div>
+        <p className="section-no">{String(index + 1).padStart(2, '0')} · {item.kind === 'risk' ? 'Risk' : 'Fault'}</p>
+        <h3 className="font-display text-base font-bold leading-snug mt-0.5" style={{ color: 'var(--text-primary)' }}>
           {item.title}
         </h3>
-        <span aria-hidden="true" className="legend font-readout" style={{ color: 'var(--text-muted)' }}>{String(index + 1).padStart(2, '0')}</span>
-      </header>
-
-      <div className="display px-3 py-2 mx-4 mt-3">
-        <p className="readout text-sm" style={{ letterSpacing: 0 }}>{item.metric}</p>
+        <p className="font-mono-data text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{item.metric}</p>
       </div>
-
-      <div className="flex flex-col gap-3 p-4 flex-1">
-        <div>
-          <p className="legend flex items-center gap-2 mb-1" style={{ color: item.kind === 'risk' ? 'var(--status-caution)' : 'var(--status-fault)' }}>
-            <span aria-hidden="true" className={`lamp ${item.kind === 'risk' ? 'lamp-caution' : 'lamp-fault'}`} />
-            Challenge
-          </p>
-          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            {item.challenge}
-          </p>
-        </div>
-        <div>
-          <p className="legend flex items-center gap-2 mb-1" style={{ color: 'var(--status-ok)' }}>
-            <span aria-hidden="true" className="lamp lamp-ok" />
-            Solution
-          </p>
-          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            {item.solution}
-          </p>
-        </div>
-      </div>
-    </article>
+      <p className="text-sm leading-relaxed max-w-[68ch]" style={{ color: 'var(--text-secondary)' }}>
+        {item.solution}
+      </p>
+    </li>
   )
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 export default function MotorLab() {
   return (
-    <div id="motor" className="mt-10 scroll-mt-20">
-      {/* Section header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-5">
-        <h2 className="legend legend-rule flex-1 min-w-[16rem] legend-module">
-          BLDC Motor · ENGR 320
-        </h2>
+    <div id="motor" className="section-rule mt-12 pt-6 scroll-mt-20">
+      {/* Section header: the site-wide numbered section head, with the
+          budget and the case-study link set as its note. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-5">
+        <div>
+          <p className="section-no mb-1">§ 02 · ENGR 320</p>
+          <h2 className="section-title">BLDC motor</h2>
+        </div>
         <span className="legend flex flex-wrap items-baseline gap-x-5 gap-y-1" style={{ color: 'var(--text-muted)' }}>
           <span>
             Budget <span className="font-readout" style={{ color: 'var(--text-primary)', letterSpacing: 0 }}>$94.92 / $100 CAD</span>
@@ -155,12 +137,17 @@ export default function MotorLab() {
         </div>
       </div>
 
-      {/* Challenge / Solution cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* What changed between the first build and the one that ran. */}
+      <h3 className="section-title mt-8 mb-2" style={{ fontSize: '1.125rem' }}>What changed</h3>
+      <ol className="mb-3" style={{ borderBottom: '1px solid var(--seam)' }}>
         {MOTOR_REVISIONS.map((item, i) => (
-          <ChallengeCard key={item.id} item={item} index={i} />
+          <RevisionRow key={item.id} item={item} index={i} />
         ))}
-      </div>
+      </ol>
+      <Link to={MOTOR_CASE_STUDY_PATH} className="text-link">
+        Symptoms and diagnosis in the case study
+        <span aria-hidden="true">→</span>
+      </Link>
 
     </div>
   )

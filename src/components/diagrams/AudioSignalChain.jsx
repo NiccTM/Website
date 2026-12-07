@@ -149,12 +149,9 @@ function FlowSection({ id, title, chain }) {
 export default function AudioSignalChain({ sectionId }) {
   return (
     <section id={sectionId} className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-      <h2
-        className="legend mb-1 legend-module"
-      >
-        Audio Signal Chains
-      </h2>
-      <p className="font-mono-data mb-8" style={{ color: 'var(--text-muted)' }}>
+      <p className="section-no mb-1">§ 04</p>
+      <h2 className="section-title">Signal chains</h2>
+      <p className="section-note mt-1 mb-8">
         Click any node for specs
       </p>
 

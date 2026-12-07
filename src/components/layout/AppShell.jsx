@@ -1,7 +1,6 @@
 import { Outlet, Link } from 'react-router-dom'
 import { useEffect } from 'react'
 import NavBar from './NavBar'
-import MeshBackground from './MeshBackground'
 import { useAppStore } from '../../store/useAppStore'
 import { contact, profile } from '../../data/config'
 
@@ -24,13 +23,13 @@ export default function AppShell() {
     /* flex column + flex-1 on <main> pins the footer to the bottom of the
        viewport on short routes. The 404 page is under a screen tall, and the
        footer was landing mid-page with a band of empty background beneath it.
-       MeshBackground is position:fixed, so it stays out of the flex flow. */
+       (The fixed noise layer that sat here, MeshBackground, was removed in
+       December 2026: paper has no grain to fake, and a full-screen blended
+       layer cost a compositing pass on every scroll.) */
     <div
       className="relative min-h-screen w-full flex flex-col"
       style={{ background: 'var(--bg-base)' }}
     >
-      <MeshBackground />
-
       {/* WCAG 2.4.1 Bypass Blocks (Level A): five nav links plus a theme toggle
           sit ahead of the content on every route, and a keyboard user had to
           tab through all of them on each navigation. Visually hidden until
@@ -45,17 +44,17 @@ export default function AppShell() {
         <Outlet />
       </main>
 
-      {/* ── Global footer: the instrument's base plate ──
+      {/* ── Global footer: the imprint line at the foot of every page ──
           The colophon lives here rather than in the top nav: it is the
           traditional place for one, and it keeps the main nav at four items.
           The email is the site's one contact method, so it is on every route.
           py-1 keeps every target >= 24px tall (WCAG 2.2 AA 2.5.8). */}
       <footer
         className="relative z-10 w-full mt-8"
-        style={{ borderTop: '1px solid var(--chassis-border)', background: 'var(--panel-bg)', boxShadow: 'inset 0 1px 0 var(--bevel-hi)' }}
+        style={{ borderTop: '1px solid var(--rule-strong)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-5 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-          <p className="legend" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             © {new Date().getFullYear()} Nic Piraino · {profile.location}
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">

@@ -5,24 +5,21 @@ import { NavLink } from 'react-router-dom'
    keeps its own <title>, description, canonical and prerendered shell, so a
    link to the voltage reference still previews as the voltage reference on
    LinkedIn instead of as "Hardware Lab".
-   Drawn as a two-key selector; NavLink's aria-current="page" is what latches
-   the key, so the pressed look and the announced state are the same fact. */
+   Text links since the December 2026 redesign: these go to another page, and
+   destinations are links, not keys (DESIGN-FOUNDATIONS). NavLink's
+   aria-current="page" draws the rule under the current one, as in the
+   masthead. */
 const TABS = [
   { to: '/hardware',           end: true,  label: 'Hardware Lab' },
-  { to: '/hardware/reference', end: false, label: 'Voltage Reference' },
+  { to: '/hardware/reference', end: false, label: 'Voltage reference' },
 ]
 
 export default function HardwareTabs({ className = 'mb-10' }) {
   return (
-    <nav aria-label="Hardware sections" className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <nav aria-label="Hardware sections" className={`flex flex-wrap items-center gap-x-6 gap-y-2 ${className}`}>
       {TABS.map(({ to, end, label }) => (
-        <NavLink key={to} to={to} end={end} className="key key-sm whitespace-nowrap">
-          {({ isActive }) => (
-            <>
-              <span aria-hidden="true" className={`lamp ${isActive ? 'lamp-ok' : ''}`} />
-              {label}
-            </>
-          )}
+        <NavLink key={to} to={to} end={end} className="masthead-link whitespace-nowrap">
+          {label}
         </NavLink>
       ))}
     </nav>

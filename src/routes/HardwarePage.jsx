@@ -277,18 +277,21 @@ export default function HardwarePage() {
       </div>
 
       {/* ── PCB inspection: the instrument ──
-          One panel holds the whole station: its legend, the control bank, the
+          The section head sits on the paper, ruled like § 02 and § 03; the
+          panel below it holds only the station itself: the control bank, the
           viewing window and the key. Controls are grouped the way a bench
           instrument groups them, each group named by a legend above it. */}
-      <section id="pcb" aria-labelledby="pcb-heading" className="panel p-3 sm:p-4 scroll-mt-20">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-4">
-        <h2 id="pcb-heading" className="legend" style={{ color: 'var(--text-primary)', fontSize: '0.8125rem' }}>
-          PCB Inspection · Assembly View
-        </h2>
+      <section id="pcb" aria-labelledby="pcb-heading" className="section-rule pt-6 scroll-mt-20">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 mb-4">
+        <div>
+          <p className="section-no mb-1">§ 01</p>
+          <h2 id="pcb-heading" className="section-title">Heart-rate PCB, in 3D</h2>
+        </div>
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-          Heart-rate PCB · Altium Designer 24 · Drag to orbit · Scroll to zoom
+          Altium Designer 24 · Drag to orbit · Scroll to zoom
         </p>
       </div>
+      <div className="panel p-3 sm:p-4">
 
       <div className="flex flex-wrap items-end gap-x-8 gap-y-4 mb-4">
         <div role="group" aria-labelledby="pcb-mode-label">
@@ -409,20 +412,18 @@ export default function HardwarePage() {
               <span
                 className="flex items-center justify-center w-20 h-20 rounded-full transition-all duration-200 ease-out group-hover:scale-[1.08]"
                 style={{
-                  background: 'radial-gradient(circle at 50% 35%, rgb(var(--accent-on-dark-rgb) / 0.30), rgb(var(--accent-on-dark-rgb) / 0.12))',
+                  background: 'rgba(7, 16, 12, 0.88)',
                   border: '1px solid rgb(var(--accent-on-dark-rgb) / 0.55)',
-                  /* Three shadows doing three jobs: a wide soft ring that reads
-                     as a halo against the board photo, a drop shadow to lift the
-                     disc off it, and an inset top highlight so the disc looks
-                     like a physical lens rather than a flat swatch. */
-                  boxShadow: '0 0 0 12px rgb(var(--accent-on-dark-rgb) / 0.10), 0 0 28px 4px rgb(var(--accent-on-dark-rgb) / 0.18), 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 1px rgb(255 255 255 / 0.22)',
+                  /* Flat since the December 2026 redesign: a plain dark disc
+                     with a rule, the same plate as the label under it. The
+                     halo, glow and lens highlight were decoration. */
                 }}
               >
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
                   className="w-9 h-9"
-                  style={{ fill: 'var(--accent-on-dark)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }}
+                  style={{ fill: 'var(--accent-on-dark)' }}
                 >
                   <path d="M9 5.5 19 12 9 18.5Z" />
                 </svg>
@@ -440,7 +441,7 @@ export default function HardwarePage() {
                   and browsers will close the button early to recover, which
                   silently drops the rest of the overlay out of the control. */}
               <span
-                className="block text-center px-4 py-2.5 rounded-lg"
+                className="block text-center px-4 py-2.5 rounded-md"
                 style={{
                   background: 'rgba(7, 16, 12, 0.88)',
                   border: '1px solid rgb(var(--accent-on-dark-rgb) / 0.22)',
@@ -487,6 +488,7 @@ export default function HardwarePage() {
 
       {/* ── Altium Reference Gallery strip ── */}
       <ReferenceGalleryStrip onSyncView={handleSyncView} />
+      </div>
       </section>
 
       {/* ── BLDC Motor -- Technical Deep Dive ── */}

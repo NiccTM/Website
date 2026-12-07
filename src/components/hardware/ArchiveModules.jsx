@@ -51,15 +51,15 @@ function ArchiveImage({ image }) {
 }
 
 // ─── Module card ──────────────────────────────────────────────────────────────
-function ArchiveModule({ mod }) {
+function ArchiveModule({ mod, no }) {
   return (
     <div className="mb-10">
       {/* Module header */}
-      <div className="flex items-center gap-3 mb-4 flex-wrap">
-        <h2 className="legend legend-rule flex-1 legend-module">
-          <span aria-hidden="true" className="material-symbols-rounded text-sm">{mod.icon}</span>
-          {mod.title}
-        </h2>
+      <div className="flex items-end gap-3 mb-4 flex-wrap justify-between">
+        <div>
+          <p className="section-no mb-1">§ {String(no).padStart(2, '0')}</p>
+          <h2 className="section-title">{mod.title.charAt(0) + mod.title.slice(1).toLowerCase()}</h2>
+        </div>
         <span className="font-mono-data text-sm" style={{ color: 'var(--text-muted)' }}>{mod.spec}</span>
       </div>
       <p className="font-mono-data text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
@@ -88,8 +88,9 @@ function ArchiveModule({ mod }) {
 export default function ArchiveModules() {
   return (
     <section className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-      {archiveData.map((mod) => (
-        <ArchiveModule key={mod.id} mod={mod} />
+      {/* Numbered after Diagnostics and repair (§ 01) on the same tab. */}
+      {archiveData.map((mod, i) => (
+        <ArchiveModule key={mod.id} mod={mod} no={i + 2} />
       ))}
     </section>
   )

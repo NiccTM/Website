@@ -22,9 +22,10 @@ const HERO_PHOTOS = [
 
 const pad2 = (n) => String(n).padStart(2, '0')
 
-/* The optical module: the photograph in a recessed window, a legend strip
-   above it, and a bank of numbered selector keys below. It is a bay in the
-   home enclosure, not a panel of its own.
+/* The photograph. Nic's photographs stay the hero (Nic, October 2026): one at
+   a time, on the page with a hairline frame rather than in a bezel, its title
+   underneath, and a row of numbered keys to choose another. The keys are a
+   real control, so they keep the key styling.
 
    Two rules carried over from the previous hero, both measured, both about
    Largest Contentful Paint:
@@ -37,7 +38,7 @@ const pad2 = (n) => String(n).padStart(2, '0')
      which once produced NO_LCP and a Performance score of 0.
    Only visited slides are mounted, so a visitor who never presses a key
    downloads exactly one photograph. */
-function OpticalModule() {
+function Photograph() {
   const [current, setCurrent] = useState(0)
   const [shown, setShown] = useState(() => [0])
   const reducedMotion = usePrefersReducedMotion()
@@ -48,25 +49,8 @@ function OpticalModule() {
   }
 
   return (
-    <figure className="flex flex-col h-full p-3 sm:p-4" aria-label="Photographs by Nic Piraino">
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <span className="legend" style={{ color: 'var(--text-muted)' }}>Photographs</span>
-        <span className="legend font-readout" style={{ color: 'var(--text-muted)' }} aria-hidden="true">
-          {pad2(current + 1)} / {pad2(HERO_PHOTOS.length)}
-        </span>
-      </div>
-
-      {/* The window. Photography stays photographic: no scanlines, no tint,
-          no overlay graphics. The bezel is the only instrument element. */}
-      <div
-        className="relative flex-1 overflow-hidden min-h-[16rem] md:min-h-[26rem]"
-        style={{
-          background: '#0b0c0b',
-          borderRadius: 'var(--radius-control)',
-          border: '1px solid #000',
-          boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.6), 0 1px 0 var(--bevel-hi)',
-        }}
-      >
+    <figure className="min-w-0" aria-label="Photographs by Nic Piraino">
+      <div className="figure-frame relative" style={{ aspectRatio: '4 / 3', background: '#0b0c0b' }}>
         {shown.map((i) => (
           <img
             key={i}
@@ -76,14 +60,12 @@ function OpticalModule() {
                display tier (1,614 KB) went over the wire when it was src.
                srcset can still upgrade on a display that needs it. */
             srcSet={`${thumbSrc(HERO_PHOTOS[i].src)} 800w, ${displaySrc(HERO_PHOTOS[i].src)} 4000w`}
-            sizes="(max-width: 1023px) 100vw, 58vw"
+            sizes="(max-width: 1023px) 100vw, 42vw"
             fetchpriority={i === 0 ? 'high' : 'auto'}
             src={thumbSrc(HERO_PHOTOS[i].src)}
             alt={i === current ? HERO_PHOTOS[i].title : ''}
             aria-hidden={i === current ? undefined : 'true'}
             className="hero-slide absolute inset-0 w-full h-full object-cover"
-            /* A user-initiated change is instant if the OS asks for reduced
-               motion. */
             style={{
               opacity: i === current ? 1 : 0,
               transitionDuration: reducedMotion ? '0ms' : '900ms',
@@ -93,8 +75,9 @@ function OpticalModule() {
       </div>
 
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-3">
-        <span className="font-mono-data text-sm" style={{ color: 'var(--text-secondary)' }}>
+        <span className="figcap">
           {HERO_PHOTOS[current].title}
+          <span style={{ color: 'var(--text-muted)' }}> · photograph by me</span>
         </span>
         {/* Selector keys. Each is a real button with a 32px face, above the
             24x24 floor of WCAG 2.2 AA 2.5.8. aria-current marks the one on
@@ -119,23 +102,28 @@ function OpticalModule() {
   )
 }
 
-/* The identity plate. Every value comes from config.js or index.html's own
-   description; nothing is invented. */
-const FOCUS = ['Precision analog', 'PCB design', 'Embedded systems']
+/* The opening: who this is, what Nic works on, and where to go next, set as
+   the first page of a publication. The standfirst is Nic's own sentence; it
+   used to sit at the bottom of the page under "About", where the first screen
+   never reached it. The facts are config.js's (nothing invented), and the
+   October status strip is folded into them so the status is stated once. */
+const FACTS = [
+  { label: 'Studying',   value: `${bio.program}, ${bio.school}` },
+  { label: 'Previously', value: `${bio.role}, ${bio.employer} (${bio.employerYears})`, to: '/hardware/reference' },
+  { label: 'Status',     value: bio.seeking, lamp: true },
+]
 
-function IdentityPlate() {
+function Opening() {
   return (
-    <div className="flex flex-col justify-center h-full px-5 py-6 sm:px-7 lg:p-8">
-      <p className="legend legend-rule mb-6" style={{ color: 'var(--text-muted)' }}>
+    <div className="min-w-0 flex flex-col">
+      <p className="legend" style={{ color: 'var(--text-muted)' }}>
         {profile.location} · {bio.school}
       </p>
 
       <h1
-        className="font-display mb-3"
+        className="font-display mt-4"
         style={{
-          /* About 14% under the old hero size: the name labels the instrument,
-             it is not the instrument. */
-          fontSize: 'clamp(2.6rem, 1.9rem + 3.6vw, 5.75rem)',
+          fontSize: 'clamp(2.75rem, 1.9rem + 3.8vw, 6rem)',
           fontWeight: 700,
           lineHeight: 0.95,
           color: 'var(--text-primary)',
@@ -143,63 +131,38 @@ function IdentityPlate() {
       >
         Nic Piraino
       </h1>
-      <p className="mb-8" style={{ color: 'var(--text-secondary)', fontSize: 'clamp(1.1rem, 1rem + 0.4vw, 1.35rem)', lineHeight: 1.4 }}>
-        Electrical Engineering, {bio.school}
+
+      <p className="standfirst mt-6 max-w-[32ch]">
+        I build hardware that has to answer to an instrument: precision analog,
+        PCB design, embedded systems and electrical metrology.
       </p>
 
-      <dl className="spec-grid mb-8">
-        <div>
-          <dt>Focus</dt>
-          <dd>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {FOCUS.map((f) => (
-                <li key={f} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="lamp lamp-ok" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </dd>
-        </div>
-        <div>
-          <dt>Program</dt>
-          <dd>{bio.program}</dd>
-        </div>
+      <dl className="spec-grid mt-7">
+        {FACTS.map(({ label, value, to, lamp }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className="flex items-baseline gap-2">
+              {lamp && <span aria-hidden="true" className="lamp lamp-ok self-center shrink-0" />}
+              {to ? <Link to={to} className="register-link py-0">{value}</Link> : <span>{value}</span>}
+            </dd>
+          </div>
+        ))}
       </dl>
 
-      <div className="flex flex-wrap gap-2">
-        <Link to="/projects" className="key key-primary">Projects</Link>
-        <Link to="/hardware" className="key">Hardware</Link>
-        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="key">
+      <p className="flex flex-wrap gap-x-6 gap-y-2 mt-6">
+        <Link to="/projects" className="text-link">Projects <span aria-hidden="true">→</span></Link>
+        <Link to="/hardware" className="text-link">Hardware <span aria-hidden="true">→</span></Link>
+        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="text-link">
           Résumé
           <span aria-hidden="true">↗</span>
           <span className="sr-only">(PDF, opens in a new tab)</span>
         </a>
-      </div>
-    </div>
-  )
-}
-
-/* The status strip along the foot of the enclosure: the one live state on
-   the page (from config.js), and where to find the work elsewhere. */
-function StatusStrip({ className = '' }) {
-  return (
-    <div
-      className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-3 sm:px-7 ${className}`}
-      style={{ background: 'var(--panel-plate)', borderColor: 'var(--seam)' }}
-    >
-      <p className="flex items-baseline gap-2.5 min-w-0" style={{ color: 'var(--text-primary)' }}>
-        <span aria-hidden="true" className="lamp lamp-ok self-center" />
-        <span className="legend" style={{ color: 'var(--text-muted)' }}>Status</span>
-        <span>{bio.seeking}</span>
       </p>
+
       {/* Email sits beside the social links and matches them. SocialLinks.jsx
           is shared, so the address is added here rather than inside it. */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-        <a
-          href={`mailto:${contact.email}`}
-          className="social-link flex items-center gap-1.5 py-1 font-mono-data text-sm"
-        >
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-4">
+        <a href={`mailto:${contact.email}`} className="social-link flex items-center gap-1.5 py-1 font-mono-data text-sm">
           <span aria-hidden="true" className="material-symbols-rounded text-base">mail</span>
           Email
           <span className="sr-only">: {contact.email}</span>
@@ -210,64 +173,38 @@ function StatusStrip({ className = '' }) {
   )
 }
 
-/* Sits directly under the hero so the first thing below the fold is the
-   engineering, not a hobby. Every field comes from config.js; program and
-   status are not repeated here because the enclosure above already states them. */
-const ABOUT_FACTS = [
-  { label: 'Previously', value: `${bio.role}, ${bio.employer} (${bio.employerYears})`, to: '/hardware/reference' },
-  { label: 'Team',       value: profile.academics.teams.join(' · ') },
-  { label: 'Based in',   value: profile.location },
-]
-
-function About() {
+/* A short essay after the work: how Nic approaches it. The opening sentence
+   moved up to the standfirst; these two paragraphs are the rest of what was
+   here, unchanged. */
+function HowIWork() {
   return (
-    /* No scroll reveal: an IntersectionObserver to fade in a block of prose is
-       the pattern stripped from 117 other elements on this site. */
     <section
-      aria-labelledby="about-heading"
-      className="relative z-10 px-5 pt-16 pb-12 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
+      aria-labelledby="approach-heading"
+      className="relative z-10 px-5 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full mt-10 mb-4"
     >
-      <h2 id="about-heading" className="legend legend-rule mb-8" style={{ color: 'var(--text-muted)' }}>
-        About
-      </h2>
-
-      <div className="grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start">
-        <div className="max-w-[68ch]">
-          <p className="mb-5" style={{ color: 'var(--text-primary)', fontSize: 'clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem)', lineHeight: 1.45 }}>
-            I build hardware that has to answer to an instrument: precision analog, PCB design,
-            embedded systems and electrical metrology.
-          </p>
-          <p className="mb-4" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+      <div className="section-rule section-split pt-6">
+        <div>
+          <p className="section-no" aria-hidden="true">§ 02</p>
+          <h2 id="approach-heading" className="section-title mt-1">How I work</h2>
+        </div>
+        <div className="max-w-[64ch]">
+          <p className="mb-4" style={{ color: 'var(--text-primary)', lineHeight: 1.7 }}>
             A schematic predicts what a circuit should do and a simulation models it. The part I
             care about starts once the board exists and has to prove it. A three-phase motor wound
             by hand, which needed rewinding before it would spin up. A waste classifier pointed
             at real rubbish instead of a tidy sample set. A 10&nbsp;V reference whose entire job is
             to sit still.
           </p>
-          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+          <p style={{ color: 'var(--text-primary)', lineHeight: 1.7 }}>
             Where a number here was <em>calculated</em> rather than <em>measured</em>, the write-up
             says so. Those are not the same thing, and blurring them is the easiest way
             to make work look better than it was.
           </p>
-
-          <div className="flex flex-wrap gap-2 mt-8">
-            <Link to="/about" className="key">More about me</Link>
-            <Link to="/hardware/reference" className="key">Voltage reference</Link>
-          </div>
+          <p className="flex flex-wrap gap-x-6 gap-y-2 mt-6">
+            <Link to="/about" className="text-link">More about me <span aria-hidden="true">→</span></Link>
+            <Link to="/colophon" className="text-link">How this site was built <span aria-hidden="true">→</span></Link>
+          </p>
         </div>
-
-        <dl className="spec-grid w-full">
-          {ABOUT_FACTS.map(({ label, value, to }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>
-                {to ? (
-                  <Link to={to} className="underline underline-offset-[0.2em]" style={{ color: 'var(--accent)' }}>{value}</Link>
-                ) : value}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   )
@@ -277,34 +214,19 @@ export default function HomePage() {
   usePageMeta(null, 'Precision analog, PCB design, and embedded systems. Electrical Engineering at UBC Okanagan.')
   return (
     <>
-      {/* ── Hero: one enclosure, three modules ──
-          The identity module, the optical module and the status strip share a
-          single chassis panel divided by seams, instead of a photo and a name
-          floating side by side -- the split hero every portfolio template ships.
-
-          The identity module is FIRST in the DOM: who this is and what Nic works
-          on should be read (and tabbed to) before the photo keys, and on a phone
-          it makes the LCP element text rather than a photograph. From lg up the
-          grid places the photo in the left bay and runs the strip along the
-          foot; the reading and focus order stay identity, status, photo. On a
-          phone the strip sits between the two modules, so the status is read
-          before the photograph rather than after it. */}
-      <section className="relative z-10 px-5 pt-8 md:pt-12 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-        {/* Even split from lg, 7:5 from xl: at 1024 a 5/12 identity module left
-            ~270px for the spec grid and set the focus list one word per line. */}
-        <div className="panel overflow-hidden grid lg:grid-cols-2 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:border-l" style={{ borderColor: 'var(--seam)' }}>
-            <IdentityPlate />
-          </div>
-          <StatusStrip className="border-y lg:border-b-0 lg:col-span-2 lg:row-start-2" />
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-            <OpticalModule />
-          </div>
+      {/* The opening, asymmetric 7/5 from lg: text first in the DOM (who this
+          is should be read, and tabbed to, before the photo keys, and on a
+          phone the LCP element is text rather than a photograph), the
+          photograph on the right. No enclosing panel: the page is paper. */}
+      <section className="relative z-10 px-5 pt-8 md:pt-14 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
+        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start">
+          <Opening />
+          <Photograph />
         </div>
       </section>
 
       <FeaturedWork />
-      <About />
+      <HowIWork />
     </>
   )
 }

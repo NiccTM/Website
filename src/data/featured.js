@@ -25,6 +25,8 @@ export const FEATURED = [
   },
   {
     id: 'ltz1000',
+    // The lead entry on Home: the one result backed by an instrument reading.
+    lead: true,
     title: 'LTZ1000 10 V reference',
     context: 'Measurements International · May – Aug 2026',
     role: 'Hardware engineering intern: laid out and assembled two boards to a senior engineer’s design direction',

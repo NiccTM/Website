@@ -399,7 +399,7 @@ export default function CDPlayerPage() {
 
       <p className="font-mono-data text-sm pt-8" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--seam)' }}>
         The rest of the hi-fi, and the other things that get taken apart, are on{' '}
-        <Link to="/hobbies" style={{ color: 'var(--accent)' }}>Hobbies</Link>.
+        <Link to="/hobbies" style={{ color: 'var(--text-primary)' }}>Hobbies</Link>.
       </p>
     </section>
   )

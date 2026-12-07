@@ -230,13 +230,13 @@ export default function EcoSortDemo({ sectionId }) {
   return (
     <section
       id={sectionId}
-      className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
+      className="relative z-10 px-5 py-8 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
     >
       {/* ── Header ── */}
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-        <h2 className="legend legend-module">
-          EcoSort · Waste Classifier
-        </h2>
+        <h3 className="font-display font-bold text-xl mb-1" style={{ color: 'var(--text-primary)' }}>
+          EcoSort: waste classifier
+        </h3>
         {status === 'done' && (
           <div className="flex flex-wrap items-center gap-3">
             {debugMode && (

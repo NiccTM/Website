@@ -3,9 +3,6 @@ import { lazyWithReload } from '../utils/lazyWithReload'
 import { useSearchParams } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
 import PageHeader from '../components/layout/PageHeader'
-import HeaderPlate from '../components/layout/HeaderPlate'
-import { hardwareDiagnostics, audioChain } from '../data/config'
-import { serviceEntries } from '../utils/serviceLog'
 import WhenVisible from '../components/ui/WhenVisible'
 import ErrorBoundary from '../components/ui/ErrorBoundary'
 
@@ -30,22 +27,10 @@ const TABS = [
    /photography carry it. */
 const DEFAULT_TAB = 'audio'
 
-/* Logbook plate. Hobbies is the one route whose header gets a recessed plate:
-   the page is a collection of unrelated things (repairs, listening rooms,
-   records, photographs), and a logbook is the honest summary of that. Counts
-   come from the same data the sections render. Repairs are counted the way
-   the service log shows them -- entries, with the photographs beside -- so
-   the plate cannot say 8 over a log of 6. */
-const SERVICE_RECORDS = hardwareDiagnostics.categories.reduce((n, c) => n + serviceEntries(c.images).length, 0)
-const REPAIR_PHOTOS = hardwareDiagnostics.categories.reduce((n, c) => n + c.images.length, 0)
-const LOGBOOK = [
-  /* Each count stays with its noun, so a narrow plate breaks at the middot
-     rather than stranding the "8" from "photographs". */
-  { label: 'Repairs', value: <><span className="whitespace-nowrap">{SERVICE_RECORDS} service records</span> · <span className="whitespace-nowrap">{REPAIR_PHOTOS} photographs</span></> },
-  { label: 'Listening rooms', value: audioChain.rooms.length },
-  { label: 'Vinyl', value: 'Discogs collection' },
-  { label: 'CD player', value: 'Service record', to: '/hobbies/cd-player' },
-]
+/* The Logbook plate that sat beside the header (counts of repairs, rooms and
+   photographs) was removed in the December 2026 redesign: it summarised what
+   the page shows a scroll later, and counting my own photographs is
+   telemetry, not information. */
 
 function SectionFallback() {
   return (
@@ -143,10 +128,8 @@ export default function HobbiesPage() {
           eyebrow="Outside engineering"
           title="Hobbies"
           intro="Photography, hi-fi audio and vinyl, and the hardware I pull apart on weekends. None of it is professional work. It is where the same curiosity goes when there is no specification to meet."
-          plateFrom="lg"
-          plate={<HeaderPlate legend="Logbook" label="Hobbies logbook" rows={LOGBOOK} />}
         >
-          {/* ── Tabs ── (inside the header, so they sit beside the logbook) */}
+          {/* ── Tabs ── (inside the header, under the intro) */}
           <div
             role="tablist"
             aria-label="Hobbies sections"

@@ -175,7 +175,7 @@ export default function NuPowerPage() {
             ['CD player service record', '/hobbies/cd-player'],
           ].map(([label, to]) => (
             <li key={to}>
-              <Link to={to} className="inline-block py-1 underline underline-offset-[0.2em]" style={{ color: 'var(--accent)' }}>
+              <Link to={to} className="inline-block py-1 underline underline-offset-[0.2em]" style={{ color: 'var(--text-primary)' }}>
                 {label}
               </Link>
             </li>

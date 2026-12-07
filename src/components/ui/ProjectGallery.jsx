@@ -6,7 +6,6 @@ import { AUDIO_SECTION } from '../../data/audioCaseStudies'
 import ProjectModal from './ProjectModal'
 import { thumbSrc } from '../../utils/thumbs'
 import Picture from './Picture'
-import ProjectAward from './ProjectAward'
 
 // ─── Card-level hero images keyed by project id ───────────────────────────────
 const PROJECT_IMAGES = {
@@ -100,7 +99,7 @@ function SkillFilter({ skill, onSelect, shown }) {
           <ul className="mt-1 flex flex-col gap-1">
             {elsewhere.map((e) => (
               <li key={e.id} className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                <Link to={e.to} className="underline underline-offset-[0.2em]" style={{ color: 'var(--accent)' }}>{e.title}</Link>
+                <Link to={e.to} className="underline underline-offset-[0.2em]" style={{ color: 'var(--text-primary)' }}>{e.title}</Link>
                 {' '}<span style={{ color: 'var(--text-muted)' }}>{e.note}</span>
               </li>
             ))}
@@ -111,266 +110,184 @@ function SkillFilter({ skill, onSelect, shown }) {
   )
 }
 
-/* The register: every entry on one table before any of the cards -- an index
-   of the work, read like a parts list, rather than a wall of equal tiles.
-   Each row jumps to its card. Values are the cards' own (course code, award
-   text); an entry without one shows a dash, not a filler.
+/* The catalogue (December 2026). The October page set all 18 entries as cards
+   of the same shape, three to a row, under a register that only linked to
+   them: a substantial case study and a one-week experiment got the same
+   weight, and the page read as a portfolio template. Now:
 
-   Below md the table is folded behind a key. At 390px it ran about 1,040px,
-   so the first photograph started two screens down. The fold is CSS over one
-   piece of state that starts closed on both server and client: no hydration
-   mismatch, and nothing collapses after load. From md up the key is gone and
-   the table always shows, so the desktop register is exactly as it was. It
-   stays open after a jump, because closing it would shrink the page above the
-   card you just jumped to and move it out from under you. */
-function ProjectIndex({ skill }) {
-  const [open, setOpen] = useState(false)
+   1. Case studies -- the entries with a full write-up -- are set as an
+      editorial list with a figure, a few facts and a link to the report.
+   2. Every entry, case studies included, is one row of the register: number,
+      a small photograph where there is one, title, the one-paragraph
+      description, reference and result. The title opens the existing details
+      dialog. Row ids stay `project-<id>`, so links from Home and the audio
+      pages still land on the entry.
+
+   Entry numbers are catalogue ordinals (section order), so a filter leaves
+   gaps rather than renumbering. */
+function CaseStudies({ skill }) {
+  const rows = ORDERED.filter((p) => p.caseStudy && matchesSkill(skill, p.id))
+  if (!rows.length) return null
   return (
-    <div className="grid gap-4 lg:gap-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] mb-14">
-      <div className="lg:pt-3">
-        <h2 className="legend legend-rule lg:block" style={{ color: 'var(--text-muted)' }}>
-          Index · {ORDERED.length} entries
-        </h2>
-        <p className="hidden lg:block text-sm mt-3 max-w-[28ch]" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          Every entry in catalogue order. Each title jumps to its card below.
-        </p>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="project-index"
-          onClick={() => setOpen((v) => !v)}
-          className="key md:hidden mt-3"
-        >
-          <span aria-hidden="true" className={`lamp${open ? ' lamp-ok' : ''}`} />
-          Jump to a project
-          {/* add/remove, not expand_more/less: those are not in the icon
-              subset and would render as their ligature text. */}
-          <span aria-hidden="true" className="material-symbols-rounded text-base">{open ? 'remove' : 'add'}</span>
-        </button>
+    <section aria-labelledby="case-studies-heading" className="section-rule section-split pt-6 pb-10">
+      <div>
+        <p className="section-no" aria-hidden="true">§ 01</p>
+        <h2 id="case-studies-heading" className="section-title mt-1">Case studies</h2>
+        <p className="section-note mt-3">Projects written up in full: method, figures, what was measured and what was not.</p>
       </div>
-      <div id="project-index" className={`panel-recessed overflow-x-auto ${open ? 'block' : 'hidden'} md:block`}>
-        <table className="register w-full text-sm">
-          <caption className="sr-only">Index of projects, by section</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="w-12">No.</th>
-              <th scope="col">Entry</th>
-              <th scope="col" className="hidden sm:table-cell">Ref.</th>
-              <th scope="col" className="hidden md:table-cell">Result</th>
-            </tr>
-          </thead>
-          {ORDERED.every((p) => !matchesSkill(skill, p.id)) && (
-            <tbody>
-              <tr>
-                <td colSpan={4} style={{ color: 'var(--text-secondary)' }}>
-                  No register entries match this skill. See the pages listed above.
-                </td>
-              </tr>
-            </tbody>
-          )}
-          {SECTIONS.map((section) => {
-            const rows = ORDERED.filter((p) => p.category === section.key && matchesSkill(skill, p.id))
-            if (!rows.length) return null
-            return (
+      <ol className="min-w-0">
+        {rows.map((p, i) => {
+          const img = PROJECT_IMAGES[p.id]
+          const facts = p.expandedDetails?.technicalSpecs?.slice(0, 3) ?? []
+          const section = SECTIONS.find((x) => x.key === p.category)
+          return (
+            <li
+              key={p.id}
+              className="grid gap-x-8 gap-y-4 py-6 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+              style={i ? { borderTop: '1px solid var(--seam)' } : undefined}
+            >
+              {img ? (
+                <div className="figure-frame relative self-start" style={{ aspectRatio: '4 / 3' }}>
+                  <Picture
+                    src={thumbSrc(img)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    style={PROJECT_IMAGE_POSITION[p.id] ? { objectPosition: PROJECT_IMAGE_POSITION[p.id] } : undefined}
+                  />
+                </div>
+              ) : null}
+              {/* No photograph: a text entry across both columns, not an empty
+                  frame waiting for one. */}
+              <div className={`min-w-0${img ? '' : ' md:col-span-2'}`}>
+                <p className="legend flex flex-wrap gap-x-2" style={{ color: 'var(--text-muted)' }}>
+                  <span className="font-readout">No. {entryNo(p.id)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{section?.short ?? section?.label}</span>
+                  {p.course && <><span aria-hidden="true">·</span><span>{p.course}</span></>}
+                </p>
+                <h3 className="font-display font-bold mt-2" style={{ color: 'var(--text-primary)', fontSize: 'clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem)', lineHeight: 1.15 }}>
+                  <Link to={p.caseStudy} className="hover:underline underline-offset-[0.15em] decoration-1">{p.title}</Link>
+                </h3>
+                <p className="mt-3 max-w-[68ch]" style={{ color: 'var(--text-secondary)' }}>{p.description}</p>
+                {facts.length > 0 && (
+                  <dl className="spec-grid text-sm mt-4 max-w-[68ch]">
+                    {facts.map(({ label, value }) => (
+                      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                    ))}
+                  </dl>
+                )}
+                <p className="mt-4">
+                  <Link to={p.caseStudy} className="text-link">
+                    Read the case study<span className="sr-only">: {p.title}</span> <span aria-hidden="true">→</span>
+                  </Link>
+                </p>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+function Register({ skill, onOpen }) {
+  const none = ORDERED.every((p) => !matchesSkill(skill, p.id))
+  return (
+    <section aria-labelledby="register-heading" className="section-rule pt-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-4">
+        <div>
+          <p className="section-no" aria-hidden="true">§ 02</p>
+          <h2 id="register-heading" className="section-title mt-1">Register</h2>
+        </div>
+        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Every entry, by section. A title opens its details.</p>
+      </div>
+      <table className="register register-entries w-full">
+        <caption className="sr-only">All projects, by section</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="w-10 !pl-0">No.</th>
+            <th scope="col" className="hidden md:table-cell w-[7.5rem]"><span className="sr-only">Photograph</span></th>
+            <th scope="col">Entry</th>
+            <th scope="col" className="hidden lg:table-cell w-[7rem]">Ref.</th>
+            <th scope="col" className="hidden lg:table-cell w-[13rem]">Result</th>
+          </tr>
+        </thead>
+        {none && (
+          <tbody>
+            <tr><td colSpan={5} className="!pl-0" style={{ color: 'var(--text-secondary)' }}>No register entries match this skill. See the pages listed above.</td></tr>
+          </tbody>
+        )}
+        {SECTIONS.map((section) => {
+          const rows = ORDERED.filter((p) => p.category === section.key && matchesSkill(skill, p.id))
+          if (!rows.length) return null
+          return (
             <tbody key={section.key}>
               <tr>
-                <th scope="rowgroup" colSpan={4} className="register-group">{section.label}</th>
+                <th scope="rowgroup" colSpan={5} id={`projects-${section.key}`} className="register-group !pl-0 scroll-mt-20" style={{ borderBottomColor: 'var(--rule-strong)' }}>
+                  {section.label}
+                  {section.intro && (
+                    <span className="block normal-case tracking-normal font-sans font-normal text-sm mt-1 max-w-[80ch]" style={{ color: 'var(--text-secondary)', fontStretch: '100%', letterSpacing: 0 }}>{section.intro}</span>
+                  )}
+                </th>
               </tr>
-              {section.intro && (
-                <tr>
-                  <td colSpan={4} className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{section.intro}</td>
-                </tr>
-              )}
-              {rows.map((p) => (
-                <tr key={p.id}>
-                  <td className="font-readout" style={{ color: 'var(--text-muted)' }}>{entryNo(p.id)}</td>
-                  <td>
-                    <a href={`#project-${p.id}`} className="register-link">{p.title}</a>
-                    {p.caseStudy && (
-                      <>
-                        {' '}
-                        <Link to={p.caseStudy} className="register-link text-xs ml-2" style={{ color: 'var(--text-secondary)' }}>
-                          Case study<span className="sr-only"> for {p.title}</span>
-                        </Link>
-                      </>
-                    )}
-                  </td>
-                  <td className="hidden sm:table-cell whitespace-nowrap">{p.course ?? '—'}</td>
-                  <td className="hidden md:table-cell">
-                    {results(p).length ? results(p).map((a) => <span key={a.id} className="block">{a.label}</span>) : '—'}
-                  </td>
-                </tr>
-              ))}
+              {rows.map((p) => {
+                const img = PROJECT_IMAGES[p.id]
+                const res = results(p)
+                const details = !!p.expandedDetails
+                return (
+                  <tr key={p.id} id={`project-${p.id}`} className="scroll-mt-20 align-top">
+                    <td className="font-readout !pl-0 pt-3" style={{ color: 'var(--text-muted)' }}>{entryNo(p.id)}</td>
+                    <td className="hidden md:table-cell pt-3">
+                      {img && (
+                        <div className="figure-frame relative w-[6.5rem]" style={{ aspectRatio: '4 / 3' }}>
+                          <Picture
+                            src={thumbSrc(img)}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover"
+                            style={PROJECT_IMAGE_POSITION[p.id] ? { objectPosition: PROJECT_IMAGE_POSITION[p.id] } : undefined}
+                          />
+                        </div>
+                      )}
+                    </td>
+                    <td className="pt-3 pb-4">
+                      <h3 className="font-display font-bold text-[1.0625rem] leading-snug" style={{ color: 'var(--text-primary)' }}>
+                        {details ? (
+                          <button type="button" onClick={() => onOpen(p)} className="register-link text-left font-bold" aria-haspopup="dialog">
+                            {p.title}
+                          </button>
+                        ) : p.title}
+                      </h3>
+                      <p className="text-[0.9375rem] mt-1 max-w-[72ch]" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{p.description}</p>
+                      {/* Below lg the Ref. and Result columns fold into one line here. */}
+                      {(p.course || res.length > 0) && (
+                        <p className="lg:hidden text-sm mt-1.5" style={{ color: 'var(--text-muted)' }}>
+                          {[p.course, ...res.map((x) => x.label)].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                      {p.caseStudy && (
+                        <p className="mt-1.5">
+                          <Link to={p.caseStudy} className="text-link text-sm">
+                            Case study<span className="sr-only"> for {p.title}</span> <span aria-hidden="true">→</span>
+                          </Link>
+                        </p>
+                      )}
+                    </td>
+                    <td className="hidden lg:table-cell whitespace-nowrap pt-3">{p.course ?? '—'}</td>
+                    <td className="hidden lg:table-cell pt-3">
+                      {res.length ? res.map((x) => <span key={x.id} className="block">{x.label}</span>) : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
-            )
-          })}
-        </table>
-      </div>
-    </div>
-  )
-}
-
-function ProjectCard({ project, categoryLabel, featured = false, onExpand }) {
-  const hasDetails   = !!project.expandedDetails
-  const facts        = project.expandedDetails?.technicalSpecs?.slice(0, 3) ?? []
-  const heroImage    = PROJECT_IMAGES[project.id]
-  const fallbackImage = !heroImage && project.expandedDetails?.subSystems
-    ?.flatMap((s) => s.images)?.[0]?.src
-  const displayImage = heroImage || fallbackImage || null
-
-  /* <button>, not a clicking <div>: the card is the control that opens the
-     project modal and was unreachable by keyboard -- no tab stop, no
-     Enter/Space, nothing announced. Nothing inside it is interactive, so a
-     button is safe here (no nested controls). */
-  return (
-    <button
-      /* Contents do not perform. Repeated grid items used to stagger in on
-         scroll, index by index, which is the pattern every generated portfolio
-         template ships with -- and with 13 cards it read as a slideshow. The
-         section around them still announces itself; the items inside are just
-         there. */
-      type="button"
-      onClick={hasDetails ? onExpand : undefined}
-      aria-label={hasDetails ? `${project.title} -- open details` : undefined}
-      /* lg, not sm. The three-column grid only exists from lg up, so below that
-         a spanning feature swallowed the entire two-column row and left the
-         next card on its own -- one card per row, which is the thing the wide
-         feature is supposed to avoid. At sm every card is a single cell and the
-         section tiles two across. */
-      id={`project-${project.id}`}
-      className={`panel card-hover-scale group relative flex flex-col overflow-hidden text-left scroll-mt-20${
-        featured ? ' lg:col-span-2' : ''
-      }`}
-      style={{ cursor: hasDetails ? 'pointer' : 'default' }}
-    >
-      {/* ── Header strip: the catalogue code, and the award if there is one ── */}
-      <div
-        className="flex items-center justify-between gap-3 px-3 py-2 min-h-[2.5rem]"
-        style={{ borderBottom: '1px solid var(--seam)' }}
-      >
-        <span className="legend whitespace-nowrap flex items-baseline gap-2" style={{ color: 'var(--text-muted)' }}>
-          <span className="font-readout">{entryNo(project.id)}</span>
-          {project.course ?? categoryLabel}
-        </span>
-        {project.awards?.length > 0 && (
-          <span className="flex flex-wrap justify-end gap-1">
-            {project.awards.slice(0, 1).map((award) => (
-              <ProjectAward key={award.id} award={award} />
-            ))}
-          </span>
-        )}
-      </div>
-
-      {/* ── Image window ── */}
-      {/* A recessed well with a rim around the photograph. Nothing sits on
-          the photograph itself: no tint, no overlay, no badge. Aspect follows
-          the span, so it has to switch at the same breakpoint. A 34% banner
-          crop on a card that is only one column wide is a letterbox sliver; it
-          earns that shape only once the card is actually two columns.
-
-          An entry with no photograph has no well at all. It used to get an
-          empty plate with a faded trophy or code glyph: a media slot waiting
-          for content, which is the template showing through. Without it the
-          entry is a text record, so the catalogue carries unequal weights. */}
-      {displayImage && (
-        <div className="panel-recessed p-1 m-3 mb-0">
-          <div className={`relative overflow-hidden pt-[62%]${featured ? ' lg:pt-[34%]' : ''}`}>
-            {/* card-img receives the CSS transform from .card-hover-scale:hover.
-               Every card image is lazy. The first card used to be eager with
-               fetchpriority=high because it was the route's LCP element; the
-               register now sits above the cards, so no card is above the fold
-               and an eager image would only compete with the page's own text. */}
-            <Picture
-              src={thumbSrc(displayImage)}
-              alt={project.title}
-              loading="lazy"
-              decoding="async"
-              className="card-img absolute inset-0 w-full h-full object-cover"
-              style={heroImage && PROJECT_IMAGE_POSITION[project.id] ? { objectPosition: PROJECT_IMAGE_POSITION[project.id] } : undefined}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* ── Info area ── */}
-      <div className="flex flex-col gap-2 p-4 flex-1">
-        <h3
-          className="font-display font-bold leading-snug"
-          style={{
-            color: 'var(--text-primary)',
-            fontSize: featured
-              ? 'clamp(1.1rem, 0.95rem + 0.8vw, 1.6rem)'
-              : 'clamp(0.95rem, 0.85rem + 0.4vw, 1.2rem)',
-          }}
-        >
-          {project.title}
-        </h3>
-        {/* No line-clamp. Every description used to be cut off mid-word with an
-            ellipsis -- "automated waste...", "software repair - SSD..." -- and a
-            truncated blurb sitting above a row of keyword tags is the single
-            most recognisable generated-portfolio pattern there is. The blurbs
-            are now written short enough to finish on their own, and the full
-            write-up lives in expandedDetails, which the modal shows. Cards in a
-            grid row stretch to the tallest, so nothing breaks if one runs long. */}
-        <p className="font-sans leading-relaxed" style={{ color: 'var(--text-secondary)', fontSize: 'clamp(0.78rem, 0.72rem + 0.25vw, 0.9rem)' }}>
-          {project.description}
-        </p>
-        {/* The first three technical facts from the project's own spec table,
-            printed on the card -- not hidden in a hover overlay, and not only in
-            the modal (which is not prerendered, so a crawler would never see
-            them). Spans throughout: the whole card is a <button>. */}
-        {facts.length > 0 && (
-          <span className="spec-grid text-xs mt-1">
-            {facts.map(({ label, value }) => (
-              <span key={label}>
-                <span className="spec-label">{label}</span>
-                <span className="spec-value">{value}</span>
-              </span>
-            ))}
-          </span>
-        )}
-        <span className="flex flex-wrap gap-1.5 mt-1">
-          {project.tags.slice(0, 4).map((tag) => (
-            <span
-              key={tag}
-              className="font-mono-data text-xs px-2 py-0.5"
-              style={{
-                color: 'var(--text-secondary)',
-                background: 'var(--panel-plate)',
-                border: '1px solid var(--seam)',
-                borderRadius: '2px',
-              }}
-            >
-              {tag}
-            </span>
-          ))}
-        </span>
-      </div>
-
-      {/* ── Action ── The whole card is the button; this key is its visible
-          label, so it is hidden from the accessibility tree (the card already
-          carries the accessible name). */}
-      {hasDetails && (
-        <div className="px-4 pb-4">
-          <span className="key key-sm" aria-hidden="true">
-            Open details
-            <span className="material-symbols-rounded text-base">open_in_full</span>
-          </span>
-        </div>
-      )}
-    </button>
-  )
-}
-
-function SectionHeading({ label, index, id }) {
-  return (
-    <h2
-      id={id}
-      className="legend legend-rule mb-5 legend-module scroll-mt-20"
-    >
-      <span aria-hidden="true" className="font-readout">{String(index + 1).padStart(2, '0')}</span>
-      {label}
-    </h2>
+          )
+        })}
+      </table>
+    </section>
   )
 }
 
@@ -380,72 +297,20 @@ export default function ProjectGallery() {
   const shown = ORDERED.filter((p) => matchesSkill(skill, p.id)).length
 
   return (
-    /* pt-0: ProjectsPage renders the page header (eyebrow, h1, intro) directly
-       above this. The gallery used to carry its own "Selected Work" eyebrow and
-       a second <h1>Projects</h1>, which duplicated the page title and put two
-       h1s on the route. The page owns the heading; this owns the grid. */
+    /* ProjectsPage renders the page header (eyebrow, h1, intro) directly
+       above this; the page owns the heading, this owns the catalogue. */
     <section className="relative z-10 px-5 pt-0 pb-12 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
       <SkillFilter skill={skill} onSelect={setSkill} shown={shown} />
-      <ProjectIndex skill={skill} />
+      <CaseStudies skill={skill} />
+      <Register skill={skill} onOpen={setActiveProject} />
 
-      <div className="flex flex-col gap-14">
-        {SECTIONS.map((section, si) => {
-          /* Filtered before the span arithmetic below, so the wide lead card
-             is decided by the cards actually on screen. */
-          const sectionProjects = projects.filter((p) => p.category === section.key && matchesSkill(skill, p.id))
-          if (!sectionProjects.length) return null
-          return (
-            <div key={section.key}>
-              <SectionHeading label={section.label} index={si} id={`projects-${section.key}`} />
-              {section.intro && (
-                <p className="-mt-2 mb-5 max-w-[68ch]" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-                  {section.intro}
-                </p>
-              )}
-              {/* Every section is three columns from lg up, so cards always sit
-                  several to a row. Dropping a section to two columns to make it
-                  tile -- which is what this did before -- meant its feature ran
-                  the entire width and the section read as one card per row.
-
-                  What flexes instead is whether the first card spans two
-                  columns. A 2-wide feature plus n-1 singles occupies n+1 cells,
-                  so it only fills a three-column grid exactly when (n+1) is a
-                  multiple of three; otherwise the section ends on a card
-                  floating alone beside a two-cell hole, which reads as a bug
-                  rather than as deliberate asymmetry.
-
-                  So the feature spans when n+1 divides by three and stays a
-                  single cell when n does. Professional Practice (2) and
-                  Software & Personal (8) keep their wide lead card; Competitive
-                  Design (3) tiles as an even row of three instead. Leading with
-                  a wider card is still the default wherever the arithmetic
-                  allows, because a page of nothing but equal thirds is the most
-                  recognisable generated-portfolio layout there is -- but a hole
-                  in the grid is a worse tell than a tidy row. */}
-              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                {sectionProjects.map((project, i) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    categoryLabel={section.label}
-                    featured={i === 0 && (sectionProjects.length + 1) % 3 === 0}
-                    onExpand={() => setActiveProject(project)}
-                  />
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-        {activeProject && (
-          <ProjectModal
-            key={activeProject.id}
-            project={activeProject}
-            onClose={() => setActiveProject(null)}
-          />
-        )}
-
+      {activeProject && (
+        <ProjectModal
+          key={activeProject.id}
+          project={activeProject}
+          onClose={() => setActiveProject(null)}
+        />
+      )}
     </section>
   )
 }

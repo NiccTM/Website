@@ -122,9 +122,9 @@ function LogEntry({ entry, first, deferred, onLeadSettled }) {
       </div>
       {record && (
         <div className="service-actions">
-          <Link to={record.to} className="key key-sm">
+          <Link to={record.to} className="text-link">
             Service record<span className="sr-only">: {record.label}</span>
-            <span aria-hidden="true" className="material-symbols-rounded text-sm">chevron_right</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
       )}
@@ -181,10 +181,9 @@ export default function HardwareDiagnostics() {
       {/* The boxed "spec" chip that sat opposite this heading is gone: it
           restated the descriptor beneath the title in other words. */}
       <div className="mb-6">
-        <h2 className="legend legend-module">
-          {hardwareDiagnostics.title}
-        </h2>
-        <p className="font-mono-data mt-1" style={{ color: 'var(--text-muted)' }}>
+        <p className="section-no mb-1">§ 01</p>
+        <h2 className="section-title">Diagnostics and repair</h2>
+        <p className="section-note mt-1">
           {hardwareDiagnostics.descriptor}
         </p>
       </div>

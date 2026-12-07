@@ -58,12 +58,13 @@ test('legend width is inside the instanced wdth range', () => {
 })
 
 /* Route headers (contract section 15): five routes, five different
-   compositions. The recessed HeaderPlate belongs to /hobbies alone -- a second
-   copy is how the shared template the headers replaced would come back. */
-test('the header plate is used by exactly one route', () => {
+   compositions. The recessed HeaderPlate belonged to /hobbies alone and was
+   removed from it in December 2026; a second copy anywhere is how the shared
+   template the headers replaced would come back. */
+test('the header plate is used by at most one route', () => {
   const routes = readdirSync(join(ROOT, 'src/routes')).filter((f) => f.endsWith('.jsx'))
   const users = routes.filter((f) => /<HeaderPlate\b/.test(read(`src/routes/${f}`)))
-  assert.deepEqual(users, ['HobbiesPage.jsx'])
+  assert.ok(users.length <= 1, `HeaderPlate used by ${users.join(', ')}`)
 })
 
 /* The colophon imprint prints a commit date. It must be labelled as one, not

@@ -84,12 +84,10 @@ export default function SystemArchitecture() {
   const [edges, , onEdgesChange] = useEdgesState(initialEdges)
 
   return (
-    <section className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-      <h2
-        className="legend legend-rule mb-2 legend-module"
-      >
-        Feeble Presence · Architecture
-      </h2>
+    <section className="relative z-10 px-5 py-8 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
+      <h3 className="font-display font-bold text-xl mb-1" style={{ color: 'var(--text-primary)' }}>
+        Feeble Presence: architecture
+      </h3>
       <p className="font-mono-data mb-5" style={{ color: 'var(--text-muted)' }}>
         MediaMonkey 5 → Discord Rich Presence data flow. Click nodes for details.
       </p>

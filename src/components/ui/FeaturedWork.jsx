@@ -4,103 +4,105 @@ import { thumbSrc } from '../../utils/thumbs'
 import Picture from './Picture'
 import Evidence from './Evidence'
 
-const pad2 = (n) => String(n).padStart(2, '0')
+/* Selected engineering work, set as the front of a publication rather than an
+   equipment index (December 2026). The October version gave the three entries
+   the same ruled record, photograph and spec rows, which is one grammar three
+   times. Now the weights differ because the evidence differs: the lead entry
+   (the 10 V reference, the work with an instrument reading behind it) gets the
+   large figure and the full text; the other two are set smaller beside each
+   other. Every word still comes from featured.js. `result` is followed by its
+   evidence mark so the mark qualifies that sentence alone; `resultNote` comes
+   after it.
 
-/* Selected engineering work: an equipment index, not a row of cards.
-   Each entry is a ruled record -- catalogue number, optional photograph, then
-   the spec rows (role, decision, result) -- separated by the same seam rule the
-   panels use. The records are deliberately unequal: an entry with no
-   photograph is a text record and gets no placeholder box, so the list does
-   not pretend every piece of work has the same evidence behind it.
+   Plain document, no scroll reveal and no hover lift: the prerender must match
+   the first client render exactly. */
+function ResultLine({ f, className = '' }) {
+  return (
+    <p className={`result-line ${className}`} data-evidence={f.evidence ?? undefined} style={{ color: 'var(--text-primary)' }}>
+      {f.result}
+      {f.evidence && <> <Evidence kind={f.evidence} /></>}
+      {f.resultNote && <span style={{ color: 'var(--text-secondary)' }}> {f.resultNote}</span>}
+    </p>
+  )
+}
 
-   Plain <ol>, no scroll reveal, no hover lift: it is a document, and the
-   prerender must match the first client render exactly. */
+function Photo({ media, ratio }) {
+  return (
+    <div className="figure-frame relative" style={{ aspectRatio: ratio }}>
+      <Picture
+        src={thumbSrc(media.src)}
+        alt={media.alt}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+        style={media.position ? { objectPosition: media.position } : undefined}
+      />
+    </div>
+  )
+}
+
+function ReadLink({ f }) {
+  return (
+    <Link to={f.to} className="text-link">
+      {f.linkLabel}
+      <span className="sr-only">: {f.title}</span>
+      <span aria-hidden="true">→</span>
+    </Link>
+  )
+}
+
 export default function FeaturedWork() {
+  const lead = FEATURED.find((f) => f.lead) ?? FEATURED[0]
+  const rest = FEATURED.filter((f) => f !== lead)
+
   return (
     <section
       aria-labelledby="featured-heading"
-      className="relative z-10 px-5 pt-14 pb-4 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
+      className="relative z-10 px-5 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full mt-14"
     >
-      <h2 id="featured-heading" className="legend legend-rule mb-2" style={{ color: 'var(--text-muted)' }}>
-        Selected engineering work
-      </h2>
+      <div className="section-rule section-split pt-6 pb-4">
+        <div>
+          <p className="section-no" aria-hidden="true">§ 01</p>
+          <h2 id="featured-heading" className="section-title mt-1">Selected engineering work</h2>
+          <p className="section-note mt-3">The decision that mattered in each, and what was actually shown.</p>
+        </div>
 
-      <ol>
-        {FEATURED.map((f, i) => (
-          <li
-            key={f.id}
-            className="grid gap-x-8 gap-y-4 py-6 lg:grid-cols-[3rem_minmax(0,5fr)_minmax(0,7fr)]"
-            style={{ borderBottom: '1px solid var(--seam)' }}
-          >
-            <span
-              aria-hidden="true"
-              className="font-readout text-sm lg:pt-1"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {pad2(i + 1)}
-            </span>
-
-            {f.media && (
-              <div className="panel-recessed p-1 self-start">
-                <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
-                  <Picture
-                    src={thumbSrc(f.media.src)}
-                    alt={f.media.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover"
-                    style={f.media.position ? { objectPosition: f.media.position } : undefined}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* With no photograph the body takes both remaining columns. */}
-            <div className={`min-w-0 flex flex-col gap-3${f.media ? '' : ' lg:col-span-2'}`}>
-              <div>
-                <h3
-                  className="font-display font-bold leading-snug"
-                  style={{ color: 'var(--text-primary)', fontSize: 'clamp(1.1rem, 0.95rem + 0.8vw, 1.5rem)' }}
-                >
-                  {f.title}
-                </h3>
-                <p className="legend mt-1" style={{ color: 'var(--text-muted)' }}>{f.context}</p>
-              </div>
-
-              <dl className="spec-grid">
-                <div>
-                  <dt>Role</dt>
-                  <dd>{f.role}</dd>
-                </div>
-                <div>
-                  <dt>Decision</dt>
-                  <dd>{f.decision}</dd>
-                </div>
-                <div>
-                  <dt>Result</dt>
-                  <dd>
-                    {f.result}
-                    {f.evidence && <> <Evidence kind={f.evidence} /></>}
-                    {f.resultNote && <> {f.resultNote}</>}
-                  </dd>
-                </div>
-              </dl>
-
-              {f.notice && (
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{f.notice}</p>
-              )}
-
-              <div>
-                <Link to={f.to} className="key key-sm">
-                  {f.linkLabel}
-                  <span className="sr-only">: {f.title}</span>
-                  <span aria-hidden="true" className="material-symbols-rounded text-base">chevron_right</span>
-                </Link>
-              </div>
+        <div className="min-w-0">
+          <article aria-labelledby={`featured-${lead.id}`} className="grid gap-x-8 gap-y-5 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] pb-8">
+            {lead.media && <Photo media={lead.media} ratio="4 / 3" />}
+            <div className="min-w-0 flex flex-col gap-3">
+              <p className="legend" style={{ color: 'var(--text-muted)' }}>{lead.context}</p>
+              <h3 id={`featured-${lead.id}`} className="font-display font-bold" style={{ color: 'var(--text-primary)', fontSize: 'clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem)', lineHeight: 1.1 }}>
+                {lead.title}
+              </h3>
+              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{lead.role}</p>
+              <p style={{ color: 'var(--text-primary)' }}>{lead.decision}</p>
+              <ResultLine f={lead} />
+              {lead.notice && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{lead.notice}</p>}
+              <div><ReadLink f={lead} /></div>
             </div>
-          </li>
-        ))}
-      </ol>
+          </article>
+
+          <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 pt-7" style={{ borderTop: '1px solid var(--seam)' }}>
+            {rest.map((f) => (
+              <article key={f.id} aria-labelledby={`featured-${f.id}`} className="min-w-0 grid gap-4 grid-cols-[minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)] content-start">
+                {f.media && <Photo media={f.media} ratio="2 / 1" />}
+                <div className="min-w-0 flex flex-col gap-2.5">
+                  <p className="legend" style={{ color: 'var(--text-muted)' }}>{f.context}</p>
+                  <h3 id={`featured-${f.id}`} className="font-display font-bold" style={{ color: 'var(--text-primary)', fontSize: '1.3125rem', lineHeight: 1.2 }}>
+                    {f.title}
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{f.role}</p>
+                  <p className="text-[0.9375rem]" style={{ color: 'var(--text-primary)' }}>{f.decision}</p>
+                  <ResultLine f={f} className="text-[0.9375rem]" />
+                  {f.notice && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{f.notice}</p>}
+                  <div><ReadLink f={f} /></div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   )
 }
