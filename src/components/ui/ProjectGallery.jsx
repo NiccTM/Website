@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { projects } from '../../data/config'
 import { SKILLS, ELSEWHERE, skillsFor } from '../../data/skills'
+import { AUDIO_SECTION } from '../../data/audioCaseStudies'
 import ProjectModal from './ProjectModal'
 import { thumbSrc } from '../../utils/thumbs'
 import Picture from './Picture'
@@ -36,6 +37,7 @@ const PROJECT_IMAGE_POSITION = {
 export const SECTIONS = [
   { key: 'competitive', label: 'Competitive Design' },
   { key: 'practice',    label: 'Professional Practice' },
+  { key: 'audio',       label: AUDIO_SECTION.label, short: AUDIO_SECTION.short, intro: AUDIO_SECTION.intro },
   { key: 'software',    label: 'Software & Personal' },
 ]
 
@@ -174,6 +176,11 @@ function ProjectIndex({ skill }) {
               <tr>
                 <th scope="rowgroup" colSpan={4} className="register-group">{section.label}</th>
               </tr>
+              {section.intro && (
+                <tr>
+                  <td colSpan={4} className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{section.intro}</td>
+                </tr>
+              )}
               {rows.map((p) => (
                 <tr key={p.id}>
                   <td className="font-readout" style={{ color: 'var(--text-muted)' }}>{entryNo(p.id)}</td>
@@ -390,6 +397,11 @@ export default function ProjectGallery() {
           return (
             <div key={section.key}>
               <SectionHeading label={section.label} index={si} id={`projects-${section.key}`} />
+              {section.intro && (
+                <p className="-mt-2 mb-5 max-w-[68ch]" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                  {section.intro}
+                </p>
+              )}
               {/* Every section is three columns from lg up, so cards always sit
                   several to a row. Dropping a section to two columns to make it
                   tile -- which is what this did before -- meant its feature ran

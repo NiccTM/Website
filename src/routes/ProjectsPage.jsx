@@ -48,7 +48,7 @@ function CatalogueStrip() {
       {SECTIONS.map((s, i) => (
         <a key={s.key} href={`#projects-${s.key}`} className="catalogue-cell catalogue-link">
           <span className="legend font-readout" style={{ color: 'var(--text-muted)' }}>{String(i + 1).padStart(2, '0')}</span>
-          <span className="legend catalogue-label">{s.label}</span>
+          <span className="legend catalogue-label">{s.short ?? s.label}</span>
           <span className="font-readout catalogue-count">{projects.filter((p) => p.category === s.key).length}</span>
         </a>
       ))}
@@ -61,7 +61,7 @@ function CatalogueStrip() {
 }
 
 export default function ProjectsPage() {
-  usePageMeta('Projects', 'Competitive design, professional practice and software projects: UBC Okanagan coursework, engineering team work and personal software.')
+  usePageMeta('Projects', 'Competitive design, professional practice, audio systems and software projects: UBC Okanagan coursework, engineering team work, measurement-driven audio and personal software.')
   return (
     <>
       {/* This route had no page heading at all, and so no h1 -- it opened

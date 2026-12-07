@@ -310,3 +310,133 @@ test('no file under originals/ carries an EXIF GPS IFD or an XMP block', { skip:
   }
   assert.deepEqual(leaks, [], `strip metadata from:\n  ${leaks.join('\n  ')}`)
 })
+
+/* Audio case studies (/projects/car-audio-dsp, /projects/home-theatre-acoustics).
+   The same leak shapes as the NuPower guard: nothing from a device, a network
+   or a workstation. Plus the claims the evidence does not support, and the
+   sentences that must stay: the car's improvements are predictions, the home
+   theatre's playback architecture is a proposal and no setting was changed. */
+const AUDIO_FILES = [
+  'src/data/audioCaseStudies.js',
+  'src/routes/CarAudioPage.jsx',
+  'src/routes/HomeTheatrePage.jsx',
+  ...readdirSync(join(ROOT, 'src/components/audio')).filter((f) => f !== 'VinylArchive.jsx').map((f) => `src/components/audio/${f}`),
+]
+
+function configEntry(id, next) {
+  return readFileSync(join(ROOT, 'src/data/config.js'), 'utf8').split(`id: '${id}'`)[1].split(`id: '${next}'`)[0]
+}
+const carText = () => [configEntry('car-audio-dsp', 'home-theatre-acoustics'), ...AUDIO_FILES.map((f) => readFileSync(join(ROOT, f), 'utf8'))].join('\n')
+const theatreText = () => [configEntry('home-theatre-acoustics', 'algotraderos'), ...AUDIO_FILES.map((f) => readFileSync(join(ROOT, f), 'utf8'))].join('\n')
+
+test('the audio write-ups carry no MAC address, 64-hex hash, Windows path or private id', () => {
+  for (const text of [carText(), theatreText()]) {
+    assert.doesNotMatch(text, /\b[0-9a-f]{2}([:-])(?:[0-9a-f]{2}\1){4}[0-9a-f]{2}\b/i, 'a MAC-address pattern')
+    assert.doesNotMatch(text, /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/i, 'a 64-hex-character hash')
+    assert.doesNotMatch(text, /\b[a-z]:\\/i, 'a Windows path')
+    assert.doesNotMatch(text, /serial[^.\n]{0,24}\d{5,}/i, 'a device serial number')
+  }
+})
+
+test('the audio write-ups keep private terms out', { skip: !existsSync(PRIVATE_TERMS) && 'term list is kept outside the public repository' }, () => {
+  const text = [carText(), theatreText()].join('\n').toLowerCase()
+  const terms = readFileSync(PRIVATE_TERMS, 'utf8').split(/\r?\n/).map((t) => t.trim().toLowerCase()).filter((t) => t && !t.startsWith('#'))
+  for (const t of terms) assert.ok(!text.includes(t), 'a private term appears in an audio write-up')
+})
+
+test('the audio write-ups make no claim the evidence does not support', () => {
+  for (const text of [carText(), theatreText()]) {
+    assert.doesNotMatch(text, /bit[- ]perfect|eliminat|validated improvement/i)
+  }
+})
+
+test('the car write-up says its improvements are predicted and unmeasured', () => {
+  const text = carText()
+  assert.ok(text.includes('predicted'), 'no "predicted"')
+  assert.ok(text.includes('has not yet been measured'), 'no "has not yet been measured"')
+})
+
+test('the home theatre write-up says the architecture is proposed and no setting changed', () => {
+  const text = theatreText()
+  assert.ok(text.includes('proposed, not'), 'no "proposed, not"')
+  assert.ok(text.includes('No receiver setting has been changed'), 'no "No receiver setting has been changed"')
+})
+
+test('the audio register entries point at their pages, which exist in the route table', () => {
+  for (const id of ['car-audio-dsp', 'home-theatre-acoustics']) {
+    const p = projects.find((x) => x.id === id)
+    assert.ok(p, `${id} is not in config.js`)
+    assert.equal(p.category, 'audio')
+    assert.ok(isRoute(p.caseStudy), `${id} case study ${p.caseStudy} is not a route`)
+  }
+})
+
+test('the measurement data has the channels and grids the figures read', () => {
+  const d = JSON.parse(readFileSync(join(ROOT, 'src/data/homeTheatreMeasurements.json'), 'utf8'))
+  for (const ch of ['FL', 'FR', 'C', 'SL', 'SR']) {
+    assert.equal(d.full.db[ch].length, d.full.freqHz.length, `full ${ch}`)
+    assert.equal(d.bass.db[ch].length, d.bass.freqHz.length, `bass ${ch}`)
+    assert.equal(d.bands.db[ch].length, d.bands.edgesHz.length, `bands ${ch}`)
+  }
+  assert.deepEqual(d.bands.edgesHz[3], [500, 2000])
+})
+
+/* The peaking biquad behind the filter-response figure (RBJ cookbook, 48 kHz). */
+test('a peaking biquad has its set gain at its centre and none far away', async () => {
+  const { peakingCoeffs, biquadMagnitudeDb, channelResponseDb, logSpace, FS } = await import('../src/utils/biquad.js')
+  for (const [f0, g, q] of [[90, 1.5, 1.5], [240, 2.0, 2.0], [90, -0.6, 1.5], [240, -0.7, 2.0], [1000, 6, 0.7]]) {
+    const c = peakingCoeffs(FS, f0, g, q)
+    assert.ok(Math.abs(biquadMagnitudeDb(c, FS, f0) - g) < 0.01, `${g} dB at ${f0} Hz`)
+    assert.ok(Math.abs(biquadMagnitudeDb(c, FS, 20)) < Math.abs(g) * 0.5 + 1e-9, 'well below centre it is smaller than the boost')
+  }
+  const c = peakingCoeffs(FS, 240, 2, 2)
+  assert.ok(Math.abs(biquadMagnitudeDb(c, FS, 20000)) < 0.05, 'far above centre is ~0 dB')
+  assert.ok(Math.abs(biquadMagnitudeDb(peakingCoeffs(FS, 1000, 0, 1), FS, 333)) < 1e-9, 'zero gain is flat')
+  // Symmetric boost and cut cancel exactly.
+  const up = peakingCoeffs(FS, 500, 4, 1.2), down = peakingCoeffs(FS, 500, -4, 1.2)
+  for (const f of [100, 400, 500, 700, 3000]) assert.ok(Math.abs(biquadMagnitudeDb(up, FS, f) + biquadMagnitudeDb(down, FS, f)) < 1e-9)
+  // A channel is its pre-gain plus its bands.
+  const ch = { preGainDb: -4, bands: [{ fHz: 90, gainDb: 1.5, q: 1.5 }, { fHz: 240, gainDb: 2, q: 2 }] }
+  const sum = -4 + biquadMagnitudeDb(peakingCoeffs(FS, 90, 1.5, 1.5), FS, 150) + biquadMagnitudeDb(peakingCoeffs(FS, 240, 2, 2), FS, 150)
+  assert.ok(Math.abs(channelResponseDb(ch, 150) - sum) < 1e-12)
+  const g = logSpace(20, 2000, 200)
+  assert.equal(g.length, 200)
+  assert.ok(Math.abs(g[0] - 20) < 1e-9 && Math.abs(g[199] - 2000) < 1e-6)
+})
+
+/* The worked numbers the audio pages quote, recomputed from their inputs. */
+test('the subwoofer phase sums recompute from level and phase', async () => {
+  const { SUB_PHASE_100HZ, sumDb } = await import('../src/data/audioCaseStudies.js')
+  for (const r of SUB_PHASE_100HZ) {
+    assert.ok(Math.abs(sumDb(r.levelDb, r.phaseDeg) - r.netDb) < 0.05, `${r.ch}: ${sumDb(r.levelDb, r.phaseDeg)} vs ${r.netDb}`)
+  }
+  const fr = SUB_PHASE_100HZ.find((r) => r.ch === 'Front right')
+  assert.equal(sumDb(fr.levelDb, fr.phaseDeg).toFixed(1), '-1.4')
+  assert.equal(sumDb(fr.levelDb, 0).toFixed(1), '7.2')
+})
+
+test('the car headroom figure is the left channel peak of the F1 filters', async () => {
+  const { channelResponseDb, logSpace } = await import('../src/utils/biquad.js')
+  const { CAR_AUDIO } = await import('../src/data/audioCaseStudies.js')
+  const f = logSpace(20, 20000, 8000)
+  const left = Math.max(...f.map((x) => channelResponseDb(CAR_AUDIO.filters.left, x)))
+  const right = Math.max(...f.map((x) => channelResponseDb(CAR_AUDIO.filters.right, x)))
+  assert.equal(left.toFixed(1), '-1.9')
+  assert.ok(right <= CAR_AUDIO.filters.right.preGainDb + 1e-6, 'the right channel only cuts')
+  assert.equal((CAR_AUDIO.imbalance.beforeDb - CAR_AUDIO.imbalance.predictedDb).toFixed(2), '3.42')
+})
+
+test('the home theatre timing and room calculations hold', () => {
+  const c = 343
+  const ft = 0.3048, inch = 0.0254
+  // Arrival relative to front left = (tape_i - tape_FL) - (set_i - set_FL), over c.
+  const rel = (tapeIn, setFt) => (((tapeIn - 99) * inch) - ((setFt - 10.4) * ft)) / c * 1000
+  assert.ok(Math.abs(rel(45, 4.2) - 1.51) < 0.02, 'surround left predicted late')
+  assert.ok(Math.abs(rel(45, 4.4) - 1.33) < 0.02, 'surround right predicted late')
+  assert.ok(Math.abs(rel(99, 10.2) - 0.18) < 0.02, 'front right')
+  // Schroeder estimate and the bandwidth payload.
+  assert.equal(Math.round(2000 * Math.sqrt(0.55 / 35.04)), 251)
+  assert.equal(8 * 192000 * 24, 36864000)
+  // 0.5 ms at 100 Hz is 18 degrees.
+  assert.equal(0.0005 * 100 * 360, 18)
+})

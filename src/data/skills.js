@@ -11,6 +11,7 @@ export const SKILLS = [
   { id: 'power',      label: 'Power distribution' },
   { id: 'mechanical', label: 'Electromechanical' },
   { id: 'software',   label: 'Software & tooling' },
+  { id: 'dsp',        label: 'Audio & DSP' },
 ]
 
 // project id (config.js) -> skill ids
@@ -32,6 +33,13 @@ export const PROJECT_SKILLS = {
   // A bare-metal RISC-V payload driving the display controller from RAM,
   // plus the host-side backup and analysis tools around it.
   'nupower-p100':     ['embedded', 'software'],
+  // Peaking-biquad filter design, measurement-driven optimization in Python,
+  // and the analysis package itself (NumPy/SciPy, reproduction script, tests).
+  'car-audio-dsp':    ['dsp', 'software'],
+  // Frequency-response and room-mode analysis, subwoofer phase and timing
+  // work; the analysis is offline Python but the write-up is acoustics, so no
+  // 'software' tag.
+  'home-theatre-acoustics': ['dsp'],
   'feeble-presence':  ['software'],
   algotraderos:       ['software'],
   tracesight:         ['software'],

@@ -426,7 +426,7 @@ export const feeblePresenceArch = {
 }
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
-// category: 'competitive' | 'practice' | 'software'
+// category: 'competitive' | 'practice' | 'audio' | 'software'
 export const projects = [
   // ── Competitive Design ────────────────────────────────────────────────────
   {
@@ -614,6 +614,61 @@ export const projects = [
         { label: 'ALS',          value: 'Assistive Listening System coverage mapping' },
         { label: 'Deliverable',  value: 'Technical report + stakeholder presentation' },
         { label: 'Course',       value: 'APSC 176 · final project, UBC Okanagan' },
+      ],
+      links: [],
+    },
+  },
+
+  // ── Audio Systems Engineering & DSP ───────────────────────────────────────
+  // Icons: 'speaker' is in the site's icon subset; graphic_eq and
+  // surround_sound are not, and would print as ligature text if ever shown.
+  {
+    id: 'car-audio-dsp',
+    caseStudy: '/projects/car-audio-dsp',
+    category: 'audio',
+    title: 'Measurement-Driven Automotive Audio Optimisation',
+    icon: 'speaker',
+    description:
+      'Calibrated cabin measurements, Python analysis and a two-stage EQ for the factory speakers in my 2005 Toyota Echo.',
+    tags: ['DSP', 'Biquad Filters', 'Python', 'NumPy', 'SciPy', 'Acoustic Measurement'],
+    github: null,
+    awards: [],
+    expandedDetails: {
+      extendedDescription:
+        'Correcting the factory audio in my 2005 Toyota Echo without replacing the speakers. I measured the cabin with a calibrated microphone, found the real problem was a frequency-dependent left/right imbalance, and built a two-stage EQ: a 127-point global curve and a small left/right correction (F1). The improvement is predicted until the car is remeasured.',
+      technicalSpecs: [
+        { label: 'Vehicle',     value: '2005 Toyota Echo · factory head unit and loudspeakers' },
+        { label: 'Measurement', value: 'miniDSP UMIK-1, serial-specific calibration · 48 kHz / 24-bit PCM on Linux' },
+        { label: 'Analysis',    value: 'Python · NumPy · SciPy · constrained optimisation' },
+        { label: 'Stage 1',     value: 'Wavelet · 127-point global EQ' },
+        { label: 'Stage 2',     value: 'Qudelix-5K · independent left/right parametric EQ (F1) · 2 Vrms output' },
+        { label: 'Headroom',    value: 'Qudelix stage peaks at −1.9 dB net (calculated)' },
+        { label: 'Status',      value: 'Configuration in use · not yet remeasured in the car' },
+      ],
+      links: [],
+    },
+  },
+  {
+    id: 'home-theatre-acoustics',
+    caseStudy: '/projects/home-theatre-acoustics',
+    category: 'audio',
+    title: 'Home Theatre Acoustics & Lossless Digital Audio Architecture',
+    icon: 'speaker',
+    description:
+      'Measuring a 5.1.2 Atmos system before changing it: room modes, subwoofer phase, timing, and a plan for lossless multichannel playback.',
+    tags: ['Room EQ Wizard', 'Room Modes', 'Bass Management', 'Python', 'HDMI Audio', 'Plex'],
+    github: null,
+    awards: [],
+    expandedDetails: {
+      extendedDescription:
+        'Measuring what the receiver’s automatic calibration actually left at the seat in a 5.1.2 Atmos system: a trustworthy measurement chain, every channel swept, room modes, subwoofer phase and timing worked out, and a list of tests to run next. It also sets out a proposed architecture for lossless multichannel playback. No receiver setting has been changed yet.',
+      technicalSpecs: [
+        { label: 'System',      value: 'Pioneer VSX-935 · 5.1.2 · mixed-brand loudspeakers' },
+        { label: 'Measurement', value: 'miniDSP UMIK-1 · REW 5.31.3 · 48 kHz log sweeps, one seat' },
+        { label: 'Analysis',    value: 'Python · NumPy · SciPy · Matplotlib, offline from REW exports' },
+        { label: 'Room',        value: '3.81 × 3.35 × 2.74 m · axial modes 45.0 / 51.1 / 62.5 Hz (calculated)' },
+        { label: 'Status',      value: 'Baseline measured over the existing MCACC calibration · no setting changed · playback architecture proposed' },
+        { label: 'Date',        value: 'December 2026' },
       ],
       links: [],
     },

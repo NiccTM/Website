@@ -36,6 +36,14 @@
       "destination": "/projects/nupower-p100.html"
     },
     {
+      "source": "/projects/car-audio-dsp",
+      "destination": "/projects/car-audio-dsp.html"
+    },
+    {
+      "source": "/projects/home-theatre-acoustics",
+      "destination": "/projects/home-theatre-acoustics.html"
+    },
+    {
       "source": "/projects",
       "destination": "/projects.html"
     },

@@ -8,6 +8,12 @@ export const EVIDENCE_KINDS = {
   calc: { glyph: '◐', short: 'Calc', full: 'Calculated' },
   obs:  { glyph: '○', short: 'Obs',  full: 'Observed, not measured' },
   nom:  { glyph: '◇', short: 'Nom',  full: 'Nominal, from material data' },
+  // The audio case studies: results that come from a model, a configuration,
+  // someone else's report, or a plan.
+  pred:     { glyph: '◌', short: 'Pred',     full: 'Predicted by a model, not measured' },
+  impl:     { glyph: '■', short: 'Impl',     full: 'Implemented configuration' },
+  reported: { glyph: '▣', short: 'Reported', full: 'Reported by the analysis package, not rerun' },
+  prop:     { glyph: '△', short: 'Prop',     full: 'Proposed, not built' },
 }
 
 export default function Evidence({ kind, className = '' }) {
