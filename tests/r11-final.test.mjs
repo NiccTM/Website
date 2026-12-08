@@ -195,3 +195,12 @@ test('in forced colours the figure drawings keep their own colours', () => {
   const css = src('src/styles/index.css').replace(/\r\n/g, '\n')
   assert.match(css, /@media \(forced-colors: active\) \{\n\s*\.fig-box \{ forced-color-adjust: none; \}/)
 })
+
+test('the masthead home link has a real space between the name and the plate (NVDA read them run together)', () => {
+  const nav = src('src/components/layout/NavBar.jsx')
+  const wordmark = nav.slice(nav.indexOf('function Wordmark'))
+  // One text node with the leading space, inside a single inline run:
+  // separate flex items spaced by `gap` gave NVDA "Nic PirainoELECTRICAL ENGINEERING".
+  assert.match(wordmark, /\{' Electrical engineering'\}/)
+  assert.doesNotMatch(wordmark.slice(0, wordmark.indexOf('</NavLink>')), /gap-3/)
+})

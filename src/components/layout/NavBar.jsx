@@ -77,21 +77,31 @@ function Wordmark({ onClick }) {
     <NavLink
       to="/"
       onClick={onClick}
-      className="flex items-baseline gap-3 shrink-0 select-none py-2"
+      className="flex items-baseline shrink-0 select-none py-2"
       style={{ color: 'var(--text-primary)' }}
     >
       {/* Named by its content, not an aria-label (R11, WCAG 2.5.3 Label in
           Name): "Nic Piraino, home" left out the visible "Electrical
           engineering", so a speech-input user saying what they see did not
           match the name. The plate is in the name wherever it is shown; the
-          sr-only suffix says where the link goes. */}
-      <span className="font-display" style={{ fontSize: '1.0625rem', fontWeight: 700 }}>
-        Nic Piraino
+          sr-only suffix says where the link goes.
+          The three parts are one run of inline text, with a real space at the
+          start of the plate. As separate flex items spaced by `gap`, NVDA read
+          "Nic PirainoELECTRICAL ENGINEERING, home" and Chrome's computed name
+          had a stray space before ", home". The space lives inside the plate,
+          so it goes away with the plate at widths that hide it. It must be
+          one text node with the words: a separate whitespace-only node is
+          left out of Chrome's name. The margin plus the space's own width
+          (about 0.236em) equals the 0.75rem gap this replaced, and the
+          plate's zero line height keeps the line 28px tall, as before.
+          The sr-only suffix is absolutely positioned, so Chrome's name reads
+          "engineering , home"; speech is the same, so it stays the standard
+          utility rather than an inline hiding hack. */}
+      <span className="font-display">
+        <span className="font-display" style={{ fontSize: '1.0625rem', fontWeight: 700 }}>Nic Piraino</span>
+        <span className="legend hidden sm:inline lg:hidden xl:inline" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem', lineHeight: 0, marginLeft: 'calc(0.75rem - 0.236em)' }}>{' Electrical engineering'}</span>
+        <span className="sr-only">, home</span>
       </span>
-      <span className="legend hidden sm:inline lg:hidden xl:inline" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem' }}>
-        Electrical engineering
-      </span>
-      <span className="sr-only">, home</span>
     </NavLink>
   )
 }

@@ -102,6 +102,50 @@ test.describe('keyboard', () => {
   })
 })
 
+// R11 screen-reader journeys: NVDA's browse mode read the masthead home link
+// as "Nic PirainoELECTRICAL ENGINEERING, home". The name and the plate were
+// separate flex items spaced by CSS `gap`, with no space character between
+// them, and NVDA joins a link's text pieces as they are. (Chrome's computed
+// name did have a space, so a name-only check passed on the broken markup.)
+// The plate shows only at some widths (sm to lg, and xl up), so check both
+// states. The sr-only ", home" is absolutely positioned, so computed names may
+// put a space before its comma; speech is unaffected, and the checks allow it.
+test.describe('accessible names', () => {
+  const homeLink = (page) => page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link').first()
+
+  test('the masthead home link text has a space between the name and the plate', async ({ page }) => {
+    await page.goto('/about')
+    await expect(homeLink(page)).toHaveAttribute('href', '/')
+    const text = await homeLink(page).evaluate((a) => a.textContent)
+    expect(text).toBe('Nic Piraino Electrical engineering, home')
+  })
+
+  const WITH_PLATE = /^Nic Piraino Electrical engineering ?, home$/i
+  const WITHOUT_PLATE = /^Nic Piraino ?, home$/
+  for (const [width, expected] of [[1440, WITH_PLATE], [700, WITH_PLATE], [1100, WITHOUT_PLATE], [400, WITHOUT_PLATE]]) {
+    test(`the masthead home link reads with spaces at ${width} px`, async ({ page, browserName }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/about')
+      const home = homeLink(page)
+      await expect(home).toHaveAttribute('href', '/')
+      await expect(home).toHaveAccessibleName(expected)
+      if (browserName !== 'chromium') return
+      // What NVDA reads in browse mode: the link's text pieces in Chrome's
+      // accessibility tree, joined with nothing added between them.
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Accessibility.enable')
+      const { result } = await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('nav[aria-label="Main navigation"] a[href="/"]')`,
+      })
+      const { nodes: link } = await cdp.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false })
+      expect(link.find((n) => n.role?.value === 'link')?.name?.value, 'name Chrome exposes').toMatch(expected)
+      const { nodes } = await cdp.send('Accessibility.queryAXTree', { objectId: result.objectId, role: 'StaticText' })
+      const joined = nodes.map((n) => n.name?.value ?? '').join('')
+      expect(joined, 'text pieces as NVDA joins them').toMatch(expected)
+    })
+  }
+})
+
 // Forced colours (Windows contrast themes). R11 final acceptance: a Lab chart
 // under a dark contrast theme kept its dark axis text on a panel the system
 // had turned black (1.2-2.7:1). The figure drawing now keeps its own colours.
