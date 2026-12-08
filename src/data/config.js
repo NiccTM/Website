@@ -1011,12 +1011,14 @@ export const waterSenseAerospace = {
     schematic: {
       src:     '/Water_Sense_AerospaceTeam_SCH.jpg',
       label:   'Schematic Capture',
-      caption: 'Full schematic · sensor circuit, signal conditioning, connector pinout',
+      caption: 'Full schematic, photographed on screen at the time. The original photograph, uncropped · sensor circuit, signal conditioning, connector pinout',
+      alt:     'Photograph of the KiCad schematic on a laptop screen: an LM741 op-amp with resistor dividers on both inputs, an LED indicator on its output, a two-pin screw terminal for the sense leads and a three-pin terminal for data, ground and +5 V',
     },
     pcb: {
       src:     '/Water_Sense_AerospaceTeam_PCB.jpg',
       label:   'PCB Layout',
-      caption: 'KiCad 7.0 PCB layout · component placement and routing',
+      caption: 'KiCad 7.0 PCB layout, photographed on screen at the time. The original photograph, uncropped · component placement and routing',
+      alt:     'Photograph of the KiCad PCB editor on a laptop screen: the two-layer Water Level Sensor V.1 board with the op-amp, resistors, LED, two screw terminals and four mounting holes',
     },
   },
   technicalSpecs: [
@@ -1075,39 +1077,36 @@ export const hardwareDiagnostics = {
     {
       key:         'compute',
       label:       'Compute',
-      icon:        'computer',
       description: 'GPU and laptop teardowns, thermal treatment, SSD and software repair.',
       images: [
-        { src: '/ASUS_gaming_laptop.jpg', note:
-          'In for thermal throttling under load. Stripped to the board, cleared the fan and fin stack, and replaced the factory compound with Thermal Grizzly PhaseSheet PTM. A phase-change sheet rather than a paste is the right answer on a die that runs this hot in a chassis this thin: ordinary paste pumps out from under the cold plate over a couple of years of heat cycling, which is the failure that puts a machine like this back on the bench. SSD and OS-level repair while it was open.', label: 'ASUS ROG Gaming Laptop', caption: 'Full disassembly · Thermal Grizzly PhaseSheet PTM reapplication · software repair · SSD repair' },
-        { src: '/MSI_gaming_laptop.jpg', note:
-          'One of three mid-range laptops in for the same complaint and given the same job: thermal throttling caused by dried-out factory paste. Full clean, fan and fin stack cleared, fresh Arctic MX-6 on the die, plus SSD and software repair. It is worth doing before assuming anything is wrong with the silicon. On a machine of this age it usually is just the interface material, and the notes on these three are near-identical because the work was.',  label: 'MSI Gaming Laptop',      caption: 'Full clean · Arctic MX-6 thermal paste reapplication · software repair · SSD repair' },
-        { src: '/ASUS_laptop.jpg', note:
-          'One of three mid-range laptops in for the same complaint and given the same job: thermal throttling caused by dried-out factory paste. Full clean, fan and fin stack cleared, fresh Arctic MX-6 on the die, plus SSD and software repair. It is worth doing before assuming anything is wrong with the silicon. On a machine of this age it usually is just the interface material, and the notes on these three are near-identical because the work was.',        label: 'ASUS Laptop',            caption: 'Full clean · Arctic MX-6 thermal paste reapplication · software repair · SSD repair' },
-        { src: '/Acer_laptop.jpg', note:
-          'One of three mid-range laptops in for the same complaint and given the same job: thermal throttling caused by dried-out factory paste. Full clean, fan and fin stack cleared, fresh Arctic MX-6 on the die, plus SSD and software repair. It is worth doing before assuming anything is wrong with the silicon. On a machine of this age it usually is just the interface material, and the notes on these three are near-identical because the work was.',        label: 'Acer Laptop',            caption: 'Full clean · Arctic MX-6 thermal paste reapplication · software repair · SSD repair' },
-        { src: '/Zotac_RTX3090_v2.jpg', note:
-          'Thermal throttling, same underlying cause as the laptops. Full teardown, fin stack and fans cleaned out, and Thermal Grizzly PhaseSheet PTM in place of the factory compound, for the same reason as the ROG: a phase-change sheet stays where it is put on a die this hot instead of pumping out. Software repair alongside it.',      label: 'Zotac RTX 3090',         caption: 'Full card clean · Thermal Grizzly PhaseSheet PTM reapplication · software repair' },
+        { src: '/ASUS_gaming_laptop.jpg', fault: 'Thermal throttling under load, as reported', result: 'Quantitative before-and-after temperature measurements are not available in the project records', note:
+          'Stripped to the board, cleared the fan and fin stack, and replaced the factory compound with Thermal Grizzly PhaseSheet PTM. I chose a phase-change sheet over a paste because, on a die that runs this hot in a chassis this thin, paste can pump out from under the cold plate with heat cycling; degraded thermal interface was the suspected cause here, not a confirmed one. SSD and OS-level repair while it was open.', label: 'ASUS ROG Gaming Laptop', caption: 'Full disassembly · Thermal Grizzly PhaseSheet PTM reapplication · software repair · SSD repair' },
+        { src: '/MSI_gaming_laptop.jpg', fault: 'Thermal throttling, as reported', result: 'Quantitative before-and-after temperature measurements are not available in the project records', note:
+          'Three mid-range laptops in for the same complaint and given the same job. The suspected cause was dried-out factory paste; it was the cheapest thing to rule out, and worth doing before assuming anything is wrong with the silicon. Full clean, fan and fin stack cleared, fresh Arctic MX-6 on the die, plus SSD and software repair. The notes on these three are one note because the work was the same.',  label: 'MSI Gaming Laptop',      caption: 'Full clean · Arctic MX-6 thermal paste reapplication · software repair · SSD repair' },
+        { src: '/ASUS_laptop.jpg', fault: 'Thermal throttling, as reported', result: 'Quantitative before-and-after temperature measurements are not available in the project records', note:
+          'Three mid-range laptops in for the same complaint and given the same job. The suspected cause was dried-out factory paste; it was the cheapest thing to rule out, and worth doing before assuming anything is wrong with the silicon. Full clean, fan and fin stack cleared, fresh Arctic MX-6 on the die, plus SSD and software repair. The notes on these three are one note because the work was the same.',        label: 'ASUS Laptop',            caption: 'Full clean · Arctic MX-6 thermal paste reapplication · software repair · SSD repair' },
+        { src: '/Acer_laptop.jpg', fault: 'Thermal throttling, as reported', result: 'Quantitative before-and-after temperature measurements are not available in the project records', note:
+          'Three mid-range laptops in for the same complaint and given the same job. The suspected cause was dried-out factory paste; it was the cheapest thing to rule out, and worth doing before assuming anything is wrong with the silicon. Full clean, fan and fin stack cleared, fresh Arctic MX-6 on the die, plus SSD and software repair. The notes on these three are one note because the work was the same.',        label: 'Acer Laptop',            caption: 'Full clean · Arctic MX-6 thermal paste reapplication · software repair · SSD repair' },
+        { src: '/Zotac_RTX3090_v2.jpg', fault: 'Thermal throttling, as reported', result: 'Quantitative before-and-after temperature measurements are not available in the project records', note:
+          'The same suspected cause as the laptops. Full teardown, fin stack and fans cleaned out, and Thermal Grizzly PhaseSheet PTM in place of the factory compound, chosen for the same reason as on the ROG: a phase-change sheet is less prone to pumping out than paste on a die this hot. Software repair alongside it.',      label: 'Zotac RTX 3090',         caption: 'Full card clean · Thermal Grizzly PhaseSheet PTM reapplication · software repair' },
       ],
     },
     {
       key:         'analog',
       label:       'Analog',
-      icon:        'speaker',
       description: 'Headphone driver inspection and cable servicing.',
       images: [
-        { src: '/beats_headphone_v2.jpg', note:
-          'Only one channel was working. The driver checked out, which put the fault in the cable, and re-terminating it brought the dead side back. That order is worth keeping: the driver is the expensive thing to be wrong and the least likely one, and a cable flexed at the same point for years is the most likely.', label: 'Beats Headphone', caption: 'Driver inspection · cable re-termination' },
+        { src: '/beats_headphone_v2.jpg', fault: 'One channel dead', result: 'Both channels playing after re-termination (observed)', note:
+          'The driver checked out, which put the suspected fault in the cable, and re-terminating it brought the dead side back, which confirmed it. That order is worth keeping: the driver is the expensive thing to be wrong and the least likely one, and a cable flexed at the same point for years is the most likely.', label: 'Beats Headphone', caption: 'Driver inspection · cable re-termination' },
       ],
     },
     {
       key:         'digital',
       label:       'Digital',
-      icon:        '_sacd',
       description: 'Optical drive inspection, disc mechanism cleaning and servicing.',
       images: [
-        { src: '/20260907_151337.jpg', to: '/hobbies/cd-player', label: 'Musical Fidelity A3.2 CD', caption: 'Transport service · sled rail and gear train · KSS-213B pickup traced as the marginal part' },
-        { src: '/DVD_player.jpg', note:
+        { src: '/20260907_151337.jpg', to: '/hobbies/cd-player', fault: 'Intermittent mistracking on known-good discs (observed)', result: 'Usable, not repaired: occasional skips on marginal tracks; ageing KSS-213B pickup suspected', label: 'Musical Fidelity A3.2 CD', caption: 'Transport service · sled rail and gear train · pickup trimmer adjustment' },
+        { src: '/DVD_player.jpg', fault: 'Tray and transport mechanism', result: 'Working after the service (observed)', note:
           'The tray and transport mechanism were the whole problem here. A full teardown, a clean and fresh lubrication fixed it outright, which the same service on the Musical Fidelity A3.2 did not do. That is the case for doing the mechanical work before touching anything optical: when it works you are finished, and when it does not you have ruled something out.', label: 'DVD Player', caption: 'Internal inspection · full disc drive disassembly · laser sled cleaning · mechanism lubrication' },
       ],
     },

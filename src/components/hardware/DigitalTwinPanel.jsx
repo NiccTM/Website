@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useId, useState, useRef } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import ImageLightbox from '../ui/ImageLightbox'
 import { thumbSrc } from '../../utils/thumbs'
@@ -25,9 +25,23 @@ import Picture from '../ui/Picture'
    all under prefers-reduced-motion. */
 const isVideo = (s) => typeof s === 'string' && s.endsWith('.mp4')
 
-export default function DigitalTwinPanel({ src, label, caption, icon, poster }) {
-  const [hovered, setHovered] = useState(false)
+/* description: for a video, what it shows, as text (WCAG 1.2.1: a silent
+   animation needs a text alternative). Read by screen readers through
+   aria-describedby; sighted readers have the picture and the caption. */
+export default function DigitalTwinPanel({ src, label, caption, icon, poster, alt, description }) {
+  const descId = useId()
   const [open, setOpen] = useState(false)
+  /* A photo that fails to load says so. It used to set its own opacity to 0,
+     which left an empty dark well that looked like a deliberate black figure. */
+  const [failed, setFailed] = useState(false)
+  /* An image that failed before hydration fired its error event before React
+     attached onError, so check once on mount (the same race PhotoTile
+     handles for load). complete with no natural size means it is broken. */
+  const imgBoxRef = useRef(null)
+  useEffect(() => {
+    const img = imgBoxRef.current?.querySelector('img')
+    if (img?.complete && img.naturalWidth === 0) setFailed(true)
+  }, [])
   const reducedMotion = usePrefersReducedMotion()
   const [playing, setPlaying] = useState(!reducedMotion)
   const videoRef = useRef(null)
@@ -50,14 +64,11 @@ export default function DigitalTwinPanel({ src, label, caption, icon, poster }) 
 
   return (
     <>
-      <div
-        className={`panel flex flex-col overflow-hidden group${video ? '' : ' cursor-zoom-in'}`}
-        /* Video panels do not open the lightbox -- it renders an <img>, and the
-           clip is already playing at the size it is worth seeing. */
-        onClick={() => src && !video && setOpen(true)}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
+      <figure className="panel flex flex-col overflow-hidden">
+        {/* Video panels do not open the lightbox -- it renders an <img>, and the
+            clip is already playing at the size it is worth seeing. Photos open
+            it from a real <button>: this was a <div onClick>, so the full-size
+            view could not be reached from the keyboard at all. */}
         {/* The media well is 4:3, which is exactly the photo's aspect (800x600)
             and NOT the CAD clip's (480x300, so 1.6). object-cover therefore
             cropped 17% of the video's width, 8% off each side -- and that is
@@ -75,7 +86,10 @@ export default function DigitalTwinPanel({ src, label, caption, icon, poster }) 
         <div
           className="relative flex items-center justify-center overflow-hidden"
           style={{
-            background: video ? '#f4f5f8' : 'var(--display-bg)',
+            /* Photos sit in a recessed paper well, not the dark display
+               window: these are figures, not instrument readings, and a dark
+               well made a still-loading lazy image look like a black figure. */
+            background: video ? '#f4f5f8' : 'var(--panel-recessed)',
             aspectRatio: '4/3',
             minHeight: '160px',
           }}
@@ -91,6 +105,7 @@ export default function DigitalTwinPanel({ src, label, caption, icon, poster }) 
                 muted
                 playsInline
                 aria-label={`${label}. ${caption}`}
+                aria-describedby={description ? descId : undefined}
                 className="w-full h-full object-contain"
               />
               <button
@@ -115,21 +130,36 @@ export default function DigitalTwinPanel({ src, label, caption, icon, poster }) 
               </button>
             </>
           ) : src ? (
-            <>
-              <Picture
-                src={thumbSrc(src)}
-                alt={label}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div
-                className="absolute inset-0 flex items-center justify-center transition-opacity duration-200"
-                style={{ background: 'rgba(3,7,18,0.45)', opacity: hovered ? 1 : 0 }}
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={`Open ${label} full size`}
+              ref={imgBoxRef}
+              className="group relative block w-full h-full cursor-zoom-in"
+              style={{ outlineOffset: '-4px' }}
+            >
+              {failed ? (
+                <span className="flex h-full items-center justify-center px-4 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  {label}: the image did not load.
+                </span>
+              ) : (
+                <Picture
+                  src={thumbSrc(src)}
+                  alt={alt ?? label}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setFailed(true)}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className="material-symbols-rounded absolute bottom-2 right-2 grid place-items-center w-7 h-7 text-base"
+                style={{ background: 'rgba(3,7,18,0.72)', color: 'var(--accent-on-dark)', borderRadius: '4px' }}
               >
-                <span aria-hidden="true" className="material-symbols-rounded text-3xl" style={{ color: 'var(--accent)' }}>zoom_in</span>
-              </div>
-            </>
+                open_in_full
+              </span>
+            </button>
           ) : (
             <div className="flex flex-col items-center gap-2 opacity-30">
               <span aria-hidden="true" className="material-symbols-rounded text-3xl" style={{ color: 'var(--accent)' }}>{icon}</span>
@@ -143,11 +173,12 @@ export default function DigitalTwinPanel({ src, label, caption, icon, poster }) 
             and 1.32:1 against the light palette, where AA wants 4.5. The
             captions over photographs elsewhere on the site keep their white,
             because those have a dark scrim under them. */}
-        <div className="px-3 py-2" style={{ borderTop: '1px solid var(--seam)' }}>
-          <p className="legend" style={{ color: 'var(--text-primary)' }}>{label}</p>
-          <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>{caption}</p>
-        </div>
-      </div>
+        <figcaption className="px-3 py-2" style={{ borderTop: '1px solid var(--seam)' }}>
+          <span className="legend block" style={{ color: 'var(--text-primary)' }}>{label}</span>
+          <span className="text-sm mt-0.5 block" style={{ color: 'var(--text-secondary)' }}>{caption}</span>
+          {video && description && <span id={descId} className="sr-only">{description}</span>}
+        </figcaption>
+      </figure>
 
         {open && <ImageLightbox src={src} label={label} caption={caption} onClose={() => setOpen(false)} />}
 

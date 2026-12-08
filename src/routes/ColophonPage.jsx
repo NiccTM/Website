@@ -15,7 +15,7 @@ const STACK = [
   { label: 'Motion',     value: 'CSS animations, no motion library' },
   { label: 'Type',       value: 'Archivo for headings and legends (condensed for legends), system sans for body, system monospace for readouts, Material Symbols for icons. Archivo and Material Symbols are self-hosted' },
   { label: 'Functions',  value: 'Vercel serverless functions in /api' },
-  { label: 'Images',     value: 'PowerShell + System.Drawing, no npm dependency' },
+  { label: 'Images',     value: 'PowerShell + System.Drawing for the JPEG and PNG tiers, ffmpeg for AVIF copies of the tiles; no npm dependency' },
   { label: 'Tests',      value: 'node:test, on the serverless code and the build output' },
 ]
 
@@ -30,6 +30,18 @@ const SYSTEM = [
   { label: '3D',       value: 'three.js 0.166 / React Three Fiber 8' },
   { label: 'Diagrams', value: 'React Flow 11' },
   { label: 'Host',     value: 'Vercel' },
+]
+
+/* § 05 figures (R11 design review: ten sizes in one paragraph). "Earlier" is
+   as recorded at the time and was not re-measured; "Now" was measured on this
+   build in December 2026. tests/r11.test.mjs checks the font and video rows
+   against the files. */
+const WEIGHT = [
+  { item: 'Icon font', before: '5.2 MB, the full variable font', now: '69 KB, only the icons used, served from this domain' },
+  { item: 'Photographs', before: 'Originals served as they were', now: '110 MB of gallery, display and tile copies from 873 MB of originals: 105 MB JPEG and PNG, 5 MB AVIF. The project images are another 15 MB' },
+  { item: 'Lightbox copies', before: '4000 px wide; the photography alone 176 MB', now: '2560 px wide, about half that' },
+  { item: 'Videos (2)', before: '50 MB, one encoded at 1440p50', now: '26 MB, both 720p from the same frames' },
+  { item: 'Deployed build', before: '639 MB', now: '155 MB' },
 ]
 
 /* The imprint: which build of the site this is, set the way a book prints its
@@ -99,7 +111,11 @@ export default function ColophonPage() {
         <Imprint />
       </PageHeader>
 
-      {/* ── System inventory ── */}
+      {/* ── System inventory ──
+          Unnumbered on purpose (R11 decision): it is front matter, an inventory
+          read before the argument, like the imprint above it. The numbered
+          sections are the argument. Numbering it § 00 would make a table look
+          like a chapter. */}
       <section aria-labelledby="system-heading" className="grid gap-x-10 gap-y-3 md:grid-cols-[13rem_minmax(0,1fr)] pb-10">
         <h2 id="system-heading" className="font-display text-xl font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>
           System
@@ -115,7 +131,9 @@ export default function ColophonPage() {
       </section>
 
       <div className="grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
-        <div>
+        {/* min-w-0: below lg the grid has one auto track, and the § 05 table
+            pushed it past the viewport, where the overflow was clipped. */}
+        <div className="min-w-0">
           <Section n="01" title="Written by hand">
             <Body>
               There is no site builder or template under this. Every component is a file in
@@ -183,8 +201,9 @@ export default function ColophonPage() {
               Every missing file used to return a page instead of a 404. The single-page
               routing rule sent anything unmatched to the app shell, which is correct for
               routes and wrong for images, so a broken photograph returned a valid HTML
-              document with a 200 and nothing appeared in any log. The rule now only
-              matches paths without a file extension.
+              document with a 200 and nothing appeared in any log. There is no catch-all
+              now: each route is rewritten to its own prerendered page, and anything else
+              gets a real 404.
             </Body>
             <Body>
               Social previews were wrong for a year without anyone noticing, because the
@@ -195,21 +214,58 @@ export default function ColophonPage() {
               build time — the page itself, not only its title — from the same component
               tree the browser uses, so the two cannot drift apart.
             </Body>
+            <Body>
+              On a slow connection, a reader who started scrolling before the page finished
+              loading was thrown back to the top the moment it did, and Back did not return
+              to where they had been. The router was scrolling to the top on every page
+              load, including the first. It now leaves the first load alone, restores the
+              position on Back and Forward, and holds a linked section in place while the
+              sections above it are still loading.
+            </Body>
           </Section>
 
           <Section n="05" title="Weight">
             <Body>
-              The icon font was the single largest asset on the site at 5.2 MB, because the
-              full variable font ships unless you ask for a subset. Requesting only the
-              icons actually used took it to 67 KB, and it is served from this domain
-              rather than Google's. Serving derivatives rather than originals took the
-              deploy from 639 MB to 147 MB: 872 MB of originals become 113 MB of tiles and
-              lightbox copies. That number was 284 MB until recently, because the lightbox
-              tier had been raised to 4000 pixels and the photography alone came to 176 MB;
-              2560 covers a full-screen lightbox on a 4K panel and gave half of it back.
-              The two videos were another 50 MB of it, one of them encoded at 1440p50 for a
-              player that is about 1280 pixels wide on a laptop. Re-encoded to 720p they are
-              25 MB, and the frames they are made of are the same ones as before.
+              Sizes are file sizes in decimal units (1 MB = 1,000,000 bytes), uncompressed
+              on disk. The earlier column is as I recorded it at the time and was not
+              re-measured; the current column was measured on this build in December 2026.
+            </Body>
+            <div className="overflow-x-auto mb-4">
+              <table className="register w-full text-sm">
+                <caption className="sr-only">Asset sizes, earlier and now</caption>
+                {/* Each asset heads its own row group, as in the Projects register,
+                    so the two figures get the full width: as three columns the
+                    table needed 333 px and hid "Now" behind a scroll at 320 px. */}
+                <thead>
+                  <tr>
+                    <th scope="col">Earlier, as recorded</th>
+                    <th scope="col">Now, measured</th>
+                  </tr>
+                </thead>
+                {WEIGHT.map(({ item, before, now }) => (
+                  <tbody key={item}>
+                    <tr>
+                      <th scope="rowgroup" colSpan={2} className="register-group">{item}</th>
+                    </tr>
+                    <tr>
+                      <td>{before}</td>
+                      <td>{now}</td>
+                    </tr>
+                  </tbody>
+                ))}
+              </table>
+            </div>
+            <Body>
+              The icon font shipped whole because the full variable font is what you get
+              unless you ask for a subset. Serving derivatives rather than originals did
+              most of the rest. 2560 pixels covers a full-screen lightbox on a 4K panel, and
+              one of the videos had been encoded at 1440p50 for a player about 1280 pixels
+              wide on a laptop.
+            </Body>
+            <Body>
+              None of that is what a visit costs. The first load of the home page is
+              335 KB of JavaScript and CSS on disk; compressed with Brotli, as the host
+              sends it, that is about 94 KB, before any image.
             </Body>
             <Body>
               The 3D board and the signal-chain diagrams are the two heaviest things here,
@@ -231,6 +287,10 @@ export default function ColophonPage() {
 
         {/* ── Side column ── */}
         <div className="flex flex-col gap-8">
+          {/* Headed like Source and Elsewhere (R11 design review): without a
+              heading this list read as the System table carried on. */}
+          <div>
+          <Heading>How it is made</Heading>
           <dl className="spec-grid text-sm">
             {STACK.map(({ label, value }) => (
               <div key={label}>
@@ -239,6 +299,7 @@ export default function ColophonPage() {
               </div>
             ))}
           </dl>
+          </div>
 
           <div>
             <Heading>Source</Heading>

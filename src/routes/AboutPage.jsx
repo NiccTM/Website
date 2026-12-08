@@ -77,10 +77,11 @@ function Body({ children }) {
   )
 }
 
-/* Swiss document section: a hairline rule, the section number in the legend
-   face, then a bold grotesk title and the prose beneath it. */
-function Section({ n, title, children }) {
-  return <DocSection id={`about-${n}`} n={n} title={title} className="mb-11">{children}</DocSection>
+/* A hairline rule, a bold grotesk title and the prose beneath it. No section
+   number (R11): these are short prose sections nobody navigates by number,
+   and the § mark had become the same signature on every page. */
+function Section({ id, title, children }) {
+  return <DocSection id={`about-${id}`} title={title} className="mb-11">{children}</DocSection>
 }
 
 export default function AboutPage() {
@@ -106,7 +107,7 @@ export default function AboutPage() {
       <div className="grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
         {/* ── Main column ── */}
         <div>
-          <Section n="01" title="How I work">
+          <Section id="work" title="How I work">
             <Body>
               A schematic predicts how a circuit should behave, a simulation models it, and a
               datasheet defines what a part is supposed to do. The interesting part starts once
@@ -127,7 +128,7 @@ export default function AboutPage() {
             </Body>
           </Section>
 
-          <Section n="02" title="Experience">
+          <Section id="experience" title="Experience">
             <Body>
               I worked as a Hardware Engineering Intern at Measurements International Ltd., a
               precision electrical metrology company, across summer terms in 2024, 2025 and
@@ -148,7 +149,7 @@ export default function AboutPage() {
             </Body>
           </Section>
 
-          <Section n="03" title="Selected work">
+          <Section id="selected" title="Selected work">
             <Body>
               A <Link to="/hardware/reference" style={{ color: 'var(--text-primary)' }}>10 V buried-Zener
               voltage reference</Link>, trimmed with a fixed metal-foil resistor network instead
@@ -161,7 +162,7 @@ export default function AboutPage() {
             </Body>
           </Section>
 
-          <Section n="04" title="Teams">
+          <Section id="teams" title="Teams">
             <Body>
               I work on the power system for Okanagan Rover Craft, UBCO&rsquo;s team for the
               Canadian International Rover Challenge: the battery&rsquo;s requirements and selection,
@@ -179,7 +180,7 @@ export default function AboutPage() {
             </Body>
           </Section>
 
-          <Section n="05" title="Software and AI">
+          <Section id="software" title="Software and AI">
             <Body>
               I write a fair amount of software, but I treat it as another instrument rather than
               a separate career. A script that processes characterisation data or an application

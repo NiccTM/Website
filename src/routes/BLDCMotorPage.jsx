@@ -10,6 +10,8 @@ import DigitalTwinPanel from '../components/hardware/DigitalTwinPanel'
 import { projects } from '../data/config'
 import { thumbSrc, avifThumbSrc, photoDims } from '../utils/thumbs'
 import { MOTOR_REVISIONS, MOTOR_MEDIA } from '../data/bldcMotor'
+import { MEDIA } from '../data/mediaTranscripts'
+import MediaTranscript from '../components/media/MediaTranscript'
 import { MOTOR_CASE_STUDY, MOTOR_EVIDENCE } from '../data/bldcCaseStudy'
 
 /* The BLDC motor case study: one directly addressable page for the ENGR 320
@@ -196,7 +198,7 @@ export default function BLDCMotorPage() {
       <DocSection id="bldc-03" n="03" title="Initial design" split>
         <Body>{cs.initial}</Body>
         <div className="mt-6 max-w-[28rem]">
-          <DigitalTwinPanel src={cad.src} poster={cad.poster} label={cad.label} caption={cad.caption} icon="view_in_ar" />
+          <DigitalTwinPanel src={cad.src} poster={cad.poster} label={cad.label} caption={cad.caption} description={MEDIA.motorCad.description} icon="view_in_ar" />
         </div>
       </DocSection>
 
@@ -253,10 +255,14 @@ export default function BLDCMotorPage() {
             playsInline
             className="w-full block"
             style={{ aspectRatio: '16 / 9', maxHeight: '420px', objectFit: 'cover' }}
-          />
+          >
+            {/* Captions (WCAG 1.2.2): the soundtrack has speech. */}
+            <track kind="captions" src={MEDIA.motorDemo.vtt} srcLang="en" label="English" />
+          </video>
           <div className="px-3 py-2" style={{ borderTop: '1px solid var(--seam)' }}>
             <p className="legend" style={{ color: 'var(--text-primary)' }}>{demo.label}</p>
             <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>{demo.caption}</p>
+            <MediaTranscript media={MEDIA.motorDemo} title={demo.label} />
           </div>
         </div>
 

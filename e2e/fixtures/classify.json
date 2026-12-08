@@ -1,0 +1,27 @@
+{
+  "time": 0.01,
+  "image": {
+    "width": 640,
+    "height": 640
+  },
+  "predictions": [
+    {
+      "x": 320,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "class": "Test Class A",
+      "class_id": 0,
+      "confidence": 0.91
+    },
+    {
+      "x": 120,
+      "y": 130,
+      "width": 80,
+      "height": 60,
+      "class": "Test Class B",
+      "class_id": 1,
+      "confidence": 0.72
+    }
+  ]
+}

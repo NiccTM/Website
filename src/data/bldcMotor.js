@@ -30,7 +30,9 @@ export const MOTOR_CASE_STUDY_PATH = '/projects/bldc-motor'
 export const MOTOR_SPECS = [
   { label: 'Topology', value: '9S / 8P Inrunner' },
   { label: 'Winding',  value: '~200 T/pole · 24 AWG' },
-  { label: 'Rₚₕ',      value: '2.02 Ω', evidence: 'calc', note: 'phaseResistance' },
+  /* Words, not 'Rₚₕ' (R11 design review): Unicode subscripts at legend size
+     rendered about 6 px tall. */
+  { label: 'Phase resistance', value: '2.02 Ω', evidence: 'calc', note: 'phaseResistance' },
   { label: 'Control',  value: 'Arduino + Hobbywing 30A' },
 ]
 
@@ -101,7 +103,7 @@ export const MOTOR_REVISIONS = [
 
 // Media already on the site. Captions follow the hardware page's.
 export const MOTOR_MEDIA = {
-  cad:   { src: '/motor-cad_cmp.mp4', poster: '/motor-cad-poster.jpg', label: 'CAD cross-section', caption: '9-slot stator · 8-pole rotor · Wye winding geometry' },
+  cad:   { src: '/motor-cad_cmp.mp4', poster: '/motor-cad-poster.jpg', label: 'CAD exploded view', caption: '9-slot stator · 8-pole rotor · Wye winding geometry' },
   photo: { src: '/motor-proto.jpg', label: 'Physical prototype', caption: 'PETG HF base and rotor · Steel-bolt stator teeth · 24 AWG windings', alt: 'The revised motor: printed PETG HF base and rotor, steel-bolt stator teeth and hand-wound copper coils' },
   demo:  { src: '/motor_cmp.mp4', label: 'Motor demo', caption: 'Spin-up on the AaABbBCcC winding · Hobbywing Skywalker 30A V2 ESC' },
 }

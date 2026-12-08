@@ -3,6 +3,8 @@ import { thumbSrc, avifThumbSrc } from '../../utils/thumbs'
 import Evidence from '../ui/Evidence'
 import DigitalTwinPanel from './DigitalTwinPanel'
 import { MOTOR_SPECS, MOTOR_REVISIONS, MOTOR_MEDIA, MOTOR_CASE_STUDY_PATH } from '../../data/bldcMotor'
+import { MEDIA } from '../../data/mediaTranscripts'
+import MediaTranscript from '../media/MediaTranscript'
 
 // The data plate, the three revisions and the media captions live in
 // data/bldcMotor.js: this section and the /projects/bldc-motor case study read
@@ -74,7 +76,7 @@ export default function MotorLab() {
         ))}
       </dl>
 
-      {/* Digital Twin: CAD cross-section + physical prototype */}
+      {/* Digital Twin: CAD exploded view + physical prototype */}
       <div className="grid grid-cols-2 gap-4 mb-4">
         <DigitalTwinPanel
           /* _cmp suffix is load-bearing, not decoration: .gitignore ignores
@@ -84,12 +86,14 @@ export default function MotorLab() {
           poster={MOTOR_MEDIA.cad.poster}
           label={MOTOR_MEDIA.cad.label}
           caption={MOTOR_MEDIA.cad.caption}
+          description={MEDIA.motorCad.description}
           icon="view_in_ar"
         />
         <DigitalTwinPanel
           src={MOTOR_MEDIA.photo.src}
           label={MOTOR_MEDIA.photo.label}
           caption={MOTOR_MEDIA.photo.caption}
+          alt={MOTOR_MEDIA.photo.alt}
           icon="precision_manufacturing"
         />
       </div>
@@ -130,10 +134,14 @@ export default function MotorLab() {
           playsInline
           className="w-full block"
           style={{ maxHeight: '420px', objectFit: 'cover' }}
-        />
+        >
+          {/* Captions (WCAG 1.2.2): the soundtrack has speech. */}
+          <track kind="captions" src={MEDIA.motorDemo.vtt} srcLang="en" label="English" />
+        </video>
         <div className="px-3 py-2" style={{ borderTop: '1px solid var(--seam)' }}>
           <p className="legend" style={{ color: 'var(--text-primary)' }}>{MOTOR_MEDIA.demo.label}</p>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>{MOTOR_MEDIA.demo.caption}</p>
+          <MediaTranscript media={MEDIA.motorDemo} title={MOTOR_MEDIA.demo.label} />
         </div>
       </div>
 

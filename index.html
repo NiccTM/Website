@@ -110,6 +110,10 @@
       ]
     }
     </script>
+    <!-- Without JavaScript nothing hydrates, so a photography tile never gets
+         its load event and would stay at opacity 0 under its placeholder
+         (R11 final review). Show the photographs as they are. -->
+    <noscript><style>.photo-tile-img{opacity:1!important}.photo-tile-wait{display:none}</style></noscript>
   </head>
   <body>
     <!-- Sync theme before React mounts -- prevents flash of wrong theme -->

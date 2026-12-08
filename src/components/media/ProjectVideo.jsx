@@ -1,15 +1,23 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import MediaTranscript from './MediaTranscript'
 
 /**
- * ProjectVideo -- local .mp4 player with poster, custom overlay controls,
- * and aspect-ratio lock to prevent layout shift.
+ * ProjectVideo -- local .mp4 player with poster, captions, a transcript and
+ * an aspect-ratio lock to prevent layout shift.
  *
  * Props:
  *   src    -- video path under /public, e.g. "/videos/APSC 171-2024-T1C4-16-SW_cmp.mp4"
  *            (only the compressed _cmp.mp4 files are committed; see .gitignore)
  *   poster -- poster image path (shown before first play)
  *   title  -- section heading + aria-label
+ *   media  -- captions, transcript and description (src/data/mediaTranscripts.js)
  *   ratio  -- 'wide' (16/9) | 'cinema' (2.39:1) -- default 'wide'
+ *
+ * Release 11 final acceptance: the native controls are the only controls.
+ * There used to be a PLAY key over the poster as well, which did what the
+ * native play button does, hid the poster's centre, and announced a second
+ * "Play" to screen readers. The video is also no longer muted: it is
+ * narrated, nothing autoplays, so muting only made the first play silent.
  */
 
 const RATIOS = {
@@ -21,29 +29,10 @@ export default function ProjectVideo({
   src,
   poster,
   title = 'Project Video',
+  media,
   ratio = 'wide',
 }) {
-  const videoRef = useRef(null)
-  const [playing, setPlaying] = useState(false)
-  const [ready,   setReady]   = useState(false)
-  const [error,   setError]   = useState(false)
-  // With preload="none" nothing is fetched until the viewer asks for it, so
-  // "Loading…" must be tied to an actual request rather than to canplay having
-  // not fired yet -- otherwise it would sit there permanently, claiming to load
-  // something the browser has deliberately not started.
-  const [requested, setRequested] = useState(false)
-
-  const toggle = () => {
-    const v = videoRef.current
-    if (!v) return
-    if (v.paused) {
-      setRequested(true)
-      v.play().then(() => setPlaying(true)).catch(() => setError(true))
-    } else {
-      v.pause()
-      setPlaying(false)
-    }
-  }
+  const [error, setError] = useState(false)
 
   return (
     <section
@@ -62,24 +51,23 @@ export default function ProjectVideo({
             videocam_off
           </span>
           <p className="font-mono-data text-xs" style={{ color: 'var(--text-muted)' }}>
-            Video not found. Place the .mp4 in <code>/public/videos/</code>
+            The video could not be loaded.
           </p>
         </div>
       ) : (
         /* A raised frame around a recessed window. The window is the display
            colour, so letterbox bars read as the screen's own black. */
-        <div className="panel p-2 sm:p-3">
+        /* Capped at 60rem: full width at 1440 made a 16:9 frame nearly 700px
+           tall before anyone had chosen to play it. */
+        <div className="panel p-2 sm:p-3 max-w-[60rem]">
         <div
           className={`relative w-full ${RATIOS[ratio]} overflow-hidden`}
           style={{ background: 'var(--display-bg)', border: '1px solid #000', borderRadius: 'var(--radius-control)' }}
         >
-          {/* Single video element -- native controls always available */}
           <video
-            ref={videoRef}
             src={src}
             poster={poster}
             controls
-            muted
             playsInline
             /* preload="none", not "metadata": browsers cannot know where a
                file's metadata lives, so preload="metadata" fetches a real slice
@@ -90,56 +78,22 @@ export default function ProjectVideo({
                so preload="none" does the real work. */
             preload="none"
             loading="lazy"
-            onCanPlay={() => setReady(true)}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setPlaying(false)}
             onError={() => setError(true)}
             aria-label={title}
             className="absolute inset-0 w-full h-full object-contain"
-          />
-
-          {/* Custom play key -- only before first play. It sits on the poster
-              with no tint over it: the key is the only thing added to the
-              picture, and it stays out of the way until asked for. */}
-          {!playing && (
-            <button
-              onClick={toggle}
-              aria-label="Play"
-              className="absolute inset-0 flex items-center justify-center w-full h-full"
-            >
-              <span className="key key-primary" aria-hidden="true">
-                <span className="material-symbols-rounded text-lg">play_arrow</span>
-                {requested && !ready ? 'Loading…' : 'Play'}
-              </span>
-            </button>
-          )}
+          >
+            {/* Captions (WCAG 1.2.2): off until the viewer turns them on with
+                the native CC button. */}
+            {media?.vtt && <track kind="captions" src={media.vtt} srcLang="en" label="English" />}
+          </video>
         </div>
         </div>
       )}
 
-      {/* Metadata strip */}
-      <ul className="flex flex-wrap gap-2 mt-3 list-none">
-        {[
-          { icon: 'settings',      label: 'V6 Engine Assembly' },
-          { icon: 'search',        label: 'Component Research' },
-          { icon: 'photo_camera',  label: 'SolidWorks Visualize' },
-        ].map(({ icon, label }) => (
-          <li
-            key={label}
-            className="flex items-center gap-1.5 font-mono-data text-xs px-2 py-1"
-            style={{
-              color: 'var(--text-secondary)',
-              background: 'var(--panel-plate)',
-              border: '1px solid var(--seam)',
-              borderRadius: '2px',
-            }}
-          >
-            <span aria-hidden="true" className="material-symbols-rounded text-sm">{icon}</span>
-            {label}
-          </li>
-        ))}
-      </ul>
+      {/* What the video covers, as a caption line. These were three bordered
+         chips with icons: tags, not controls, so they were drawn as text. */}
+      <p className="figcap mt-3">V6 engine assembly · component research · rendered in SolidWorks Visualize</p>
+      {media && <MediaTranscript media={media} title={title} />}
     </section>
   )
 }

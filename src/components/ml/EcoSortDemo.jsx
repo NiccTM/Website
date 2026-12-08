@@ -276,16 +276,20 @@ export default function EcoSortDemo({ sectionId }) {
         )}
       </div>
 
-      {/* The model's configuration, as a readout line: the values are the
-          real constants above, shown in phosphor against dim labels. */}
-      <p className="display font-mono-data text-sm px-3 py-2 mb-6" style={{ color: 'var(--display-dim)' }}>
-        Roboflow object detection · CMPE 246 · model&nbsp;
-        <span className="font-readout" style={{ color: 'var(--display-phosphor)' }}>{MODEL_ID} v{MODEL_VERSION}</span>
-        &nbsp;· conf&nbsp;<span className="font-readout" style={{ color: 'var(--display-phosphor)' }}>{INFER_CONF}%</span>
-        &nbsp;· overlap&nbsp;<span className="font-readout" style={{ color: 'var(--display-phosphor)' }}>{INFER_OVERLAP}%</span>
-        &nbsp;· threshold&nbsp;<span className="font-readout" style={{ color: 'var(--display-phosphor)' }}>{(confThreshold * 100).toFixed(0)}%</span>
-        &nbsp;· center-crop&nbsp;<span className="font-readout" style={{ color: 'var(--display-phosphor)' }}>640×640</span>
+      {/* The model's configuration. The values are the real constants above
+          (and the live threshold), so they stay. They were one dark readout
+          line of abbreviations ("conf", "overlap", "thresh") that looked like
+          terminal output; as a labelled list each value says what it is. */}
+      <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
+        Roboflow object detection, trained for CMPE 246. Your photograph is sent with these settings:
       </p>
+      <dl className="spec-grid text-sm mb-6 max-w-[68ch]">
+        <div><dt>Model</dt><dd className="font-readout">{MODEL_ID}, version {MODEL_VERSION}</dd></div>
+        <div><dt>Minimum confidence requested</dt><dd className="font-readout">{INFER_CONF}%</dd></div>
+        <div><dt>Box overlap allowed</dt><dd className="font-readout">{INFER_OVERLAP}%</dd></div>
+        <div><dt>Boxes drawn at or above</dt><dd className="font-readout">{(confThreshold * 100).toFixed(0)}%</dd></div>
+        <div><dt>Input</dt><dd className="font-readout">centre crop, 640 × 640 px</dd></div>
+      </dl>
 
         {/* ── Drop zone ── */}
         {status === 'idle' && (

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 // originals/ and are no longer deployed.
 import { thumbSrc, displaySrc as fullResSrc } from '../../utils/thumbs'
 import Picture from '../ui/Picture'
+import { useDialog } from '../../hooks/useDialog'
 
 // ─── All photos from /public/Remastered Photos/ ───────────────────────────────
 const PHOTOS = [
@@ -129,7 +130,9 @@ function Lightbox({ idx, onClose, onGo }) {
   const touchStartRef = useRef(null)
   const imgRef        = useRef(null)
   const containerRef  = useRef(null)
-  const wrapperRef    = useRef(null)
+  /* useDialog (R11): this viewer had no dialog role, no focus move and no
+     Tab trap, unlike ImageLightbox. The same ref serves fullscreen. */
+  const wrapperRef    = useDialog()
 
   const [scale,       setScale]       = useState(1)
   const [dragging,    setDragging]    = useState(false)
@@ -267,6 +270,9 @@ function Lightbox({ idx, onClose, onGo }) {
   return createPortal(
     <div
       ref={wrapperRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${photo.caption}. Image viewer.`}
       className="fixed inset-0 z-[9999] flex flex-col"
       style={{ background: 'var(--display-bg)' }}
     >
@@ -302,6 +308,7 @@ function Lightbox({ idx, onClose, onGo }) {
           <button
             onClick={onClose}
             aria-label="Close"
+            data-autofocus
             className="key key-sm"
           >
             <span aria-hidden="true" className="material-symbols-rounded text-base">close</span>
@@ -457,11 +464,24 @@ function Lightbox({ idx, onClose, onGo }) {
    event; the tile itself just exists. */
 function PhotoTile({ photo, flatIdx, onOpen }) {
   const [loaded, setLoaded] = useState(false)
+  const tileRef = useRef(null)
+  /* R11: the Photography tab is prerendered, so a tile image near the top can
+     finish downloading before React hydrates. Its load event then fires with
+     nobody listening, `loaded` never flips, and the photograph stays at
+     opacity 0 behind the placeholder for good (32 tiles on a direct load of
+     the live page, in Chromium, Firefox and WebKit). Check once on mount. */
+  useEffect(() => {
+    const img = tileRef.current?.querySelector('img')
+    if (img?.complete) setLoaded(true)
+  }, [])
 
   return (
     <button
+      ref={tileRef}
       type="button"
-      aria-label={`Open ${photo.title || photo.alt || 'photograph'} full size`}
+      /* caption, not title/alt (R11): no photo has either, so all 94 tiles
+         were named "Open photograph full size". */
+      aria-label={`Open ${photo.caption} full size`}
       className="img-hover-scale group relative overflow-hidden rounded cursor-pointer text-left w-full"
       onClick={() => onOpen(flatIdx)}
       onContextMenu={(e) => e.preventDefault()}
@@ -469,20 +489,26 @@ function PhotoTile({ photo, flatIdx, onOpen }) {
     >
       <Picture
         src={thumbSrc(photo.src)}
-        alt={photo.caption}
-        className="w-full h-full object-cover block"
+        /* alt="" (R11): the button's aria-label names the photograph and the
+           caption below shows it, so a non-empty alt was read a third time
+           (axe: image-redundant-alt). The lightbox image keeps its alt. */
+        alt=""
+        className="photo-tile-img w-full h-full object-cover block"
         /* No colour filter. These are photographs of real objects and places,
            shown as captured; the instrument styling lives in the frame around
            them, never in a grade applied on top. */
         style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.4s ease', pointerEvents: 'none' }}
         onLoad={() => setLoaded(true)}
+        /* A failed image shows the browser's broken state rather than a
+           placeholder that pulses for ever. */
+        onError={() => setLoaded(true)}
         loading="lazy"
         decoding="async"
         draggable="false"
       />
       {!loaded && (
         <div
-          className="absolute inset-0 animate-pulse"
+          className="photo-tile-wait absolute inset-0 animate-pulse"
           style={{ background: 'var(--panel-recessed)' }}
         />
       )}

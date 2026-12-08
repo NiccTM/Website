@@ -5,6 +5,7 @@ import PageHeader     from '../components/layout/PageHeader'
 import ProjectGallery from '../components/ui/ProjectGallery'
 import WhenVisible from '../components/ui/WhenVisible'
 import ErrorBoundary  from '../components/ui/ErrorBoundary'
+import { MEDIA } from '../data/mediaTranscripts'
 
 function SectionFallback() {
   return (
@@ -55,8 +56,12 @@ export default function ProjectsPage() {
           <Suspense fallback={<SectionFallback />}>
             <ProjectVideo
               src="/videos/APSC 171-2024-T1C4-16-SW_cmp.mp4"
-              poster="/display/DeLorean.png"
+              /* A frame from the video itself (96 s, the assembled car), not the
+                 old front render, which was almost entirely black and read as
+                 an empty player. 53 KB JPEG against the 293 KB PNG. */
+              poster="/videos/delorean-poster.jpg"
               title="DMC DeLorean assembly"
+              media={MEDIA.delorean}
             />
           </Suspense>
         </ErrorBoundary>

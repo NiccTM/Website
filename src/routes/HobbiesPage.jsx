@@ -40,37 +40,53 @@ function SectionFallback() {
   )
 }
 
-function Divider() {
+/* The head of a section that loads when it comes near: same markup and id as
+   the component's own head, so nothing moves when the component replaces it. */
+function SectionStub({ id, no, title, note }) {
   return (
-    <div className="px-5 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-      <hr style={{ borderColor: 'var(--border)' }} />
-    </div>
+    <section id={id} className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
+      <p className="section-no mb-1 section-rule pt-6">§ {no}</p>
+      <h2 className="section-title">{title}</h2>
+      <p className="section-note mt-1">{note}</p>
+    </section>
   )
 }
+
+const AUDIO_STUB = <SectionStub id="section-audio" no="04" title="Signal chains" note="Loading the diagrams…" />
+const VINYL_STUB = <SectionStub id="section-vinyl" no="05" title="Vinyl archive" note="Loading the collection…" />
 
 function AudioPanel() {
   return (
     <>
       <h2 className="sr-only">Audio and workshop</h2>
+      {/* No <hr> dividers between sections: since R11 each section head
+          carries the site's strong rule, and the two together drew a double
+          line. */}
       <HardwareDiagnostics />
-      <Divider />
       <ArchiveModules />
-      <Divider />
       {/* Both are below the fold, and lazy() alone does not defer the fetch --
           mounting a lazy component on first render downloads its chunk right
           away. The signal chains pull React Flow (~43 KB gzip) and the vinyl
           archive fetches the Discogs collection and 50 sleeves, all of it
           competing with the top of the page, whose LCP is a paragraph of text
           held up behind exactly this kind of contention. */}
+      {/* Each gets its own Suspense, with the stub as its fallback. Without
+          one, a chunk still downloading suspends the boundary round the whole
+          panel, and on a slow connection the repair records and hi-fi
+          sections above vanished into a loading box (R11, found by tracing a
+          reader who scrolled before the page hydrated). */}
       <ErrorBoundary label="Audio Signal Chains">
-        <WhenVisible>
-          <AudioSignalChain sectionId="section-audio" />
+        <WhenVisible placeholder={AUDIO_STUB}>
+          <Suspense fallback={AUDIO_STUB}>
+            <AudioSignalChain sectionId="section-audio" />
+          </Suspense>
         </WhenVisible>
       </ErrorBoundary>
-      <Divider />
       <ErrorBoundary label="Vinyl Archive">
-        <WhenVisible>
-          <VinylArchive />
+        <WhenVisible placeholder={VINYL_STUB}>
+          <Suspense fallback={VINYL_STUB}>
+            <VinylArchive />
+          </Suspense>
         </WhenVisible>
       </ErrorBoundary>
     </>

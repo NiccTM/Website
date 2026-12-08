@@ -125,10 +125,13 @@ function ReferenceGalleryStrip({ onSyncView }) {
             <button
               type="button"
               onClick={() => handleClick(img, i)}
-              aria-label={`Sync the 3D view to ${img.label}`}
               aria-pressed={i === activeIndex}
               className="block w-full cursor-pointer"
             >
+            {/* Named by its content (R11, WCAG 2.5.3): the visible label and
+                the Active plate stay in the name; the action is prefixed for
+                screen readers only. */}
+            <span className="sr-only">Sync the 3D view to </span>
             <Picture
               src={thumbSrc(img.src)}
               /* alt="" on purpose: the label is rendered as visible text on
@@ -326,9 +329,13 @@ export default function HardwarePage() {
         </div>
       </div>
 
-      {/* ── PCB Digital Twin -- full width ── */}
+      {/* ── PCB Digital Twin -- full width ──
+          min-h-[14rem] below sm (R11, WCAG 1.4.12): at 320 px a strict 16:9 is
+          141 px tall, and with text spacing applied the activation plate
+          needed about 200 px and was clipped. From about 400 px wide 16:9 is taller
+          anyway. */}
       <div
-        className="display relative w-full aspect-video sm:aspect-auto sm:h-[60vh] sm:max-h-[820px] overflow-hidden"
+        className="display relative w-full aspect-video min-h-[14rem] sm:min-h-0 sm:aspect-auto sm:h-[60vh] sm:max-h-[820px] overflow-hidden"
       >
         {canvasActive ? (
           <ErrorBoundary label="PCB Canvas" fallback={(err) => (
@@ -369,7 +376,9 @@ export default function HardwarePage() {
             className="relative flex items-center justify-center w-full h-full cursor-pointer group overflow-hidden"
             style={{ background: 'transparent', outlineOffset: '-4px' }}
             onClick={() => setCanvasActive(true)}
-            aria-label="Activate the interactive 3D PCB viewer"
+            /* No aria-label (R11, WCAG 2.5.3): the visible "Click to activate
+               3D viewer" is the name, so what a speech user reads is what
+               they can say. */
           >
             {/* PCB preview photo. Above the fold, so still eager and still
                 high priority: the gallery strip, the motor panels and the

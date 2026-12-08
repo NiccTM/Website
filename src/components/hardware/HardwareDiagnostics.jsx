@@ -46,7 +46,10 @@ function PhotoWindow({ image, labelled, eager, priority, deferred = false, onSet
           <span ref={boxRef} className="block overflow-hidden" style={{ aspectRatio: '4/3' }}>
             {!deferred && <Picture
               src={thumbSrc(image.src)}
-              alt={image.label}
+              /* In a shared entry the device name is printed under the photo,
+                 and the button's aria-label already carries it: alt="" there
+                 so it is not read twice (axe: image-redundant-alt). */
+              alt={labelled ? '' : image.label}
               /* The first entry's photo is in the first screen at every width
                  and is the route's LCP candidate on a phone; lazy-loading it
                  delayed LCP from 1.39 s to 2.65 s when these were tiles. The
@@ -101,10 +104,18 @@ function LogEntry({ entry, first, deferred, onLeadSettled }) {
         </h4>
         {/* Legend in its own column, so a long work line wraps under itself
             and never pushes the legend onto a line of its own. */}
-        <p className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3">
-          <span className="legend" style={{ color: 'var(--text-muted)' }}>Work</span>
-          <span className="font-mono-data text-sm" style={{ color: 'var(--text-primary)' }}>{work}</span>
-        </p>
+        {/* Fault, work, result (R11): what was wrong, what was done, and what
+            came of it, kept apart so a suspected cause or an unmeasured result
+            reads as one. The basis is in the words ("as reported",
+            "observed", "not measured"), not implied by layout. */}
+        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
+          {[['Fault', images[0].fault], ['Work', work], ['Result', images[0].result]].filter(([, v]) => v).map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="legend" style={{ color: 'var(--text-muted)' }}>{k}</dt>
+              <dd className="font-mono-data text-sm" style={{ color: 'var(--text-primary)' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
         {note && <p className="service-note">{note}</p>}
       </div>
       <div className="service-photos" style={{ '--n': images.length }}>
@@ -138,10 +149,8 @@ function CategorySection({ category, first = false, leadSettled, onLeadSettled }
     <div className="mb-10">
       <div className="flex items-center gap-3 mb-1 flex-wrap">
         <h3 className="legend legend-rule flex-1 legend-module">
-          {category.icon === '_sacd'
-            ? <span aria-hidden="true" className="font-readout font-bold">SACD</span>
-            : <span aria-hidden="true" className="material-symbols-rounded text-sm">{category.icon}</span>
-          }
+          {/* No icon (R11): the Digital group was marked "SACD", and neither
+              player in it plays SACD; the other icons repeated their label. */}
           {category.label}
         </h3>
         <span className="font-mono-data text-sm" style={{ color: 'var(--text-muted)' }}>{category.description}</span>
@@ -180,7 +189,7 @@ export default function HardwareDiagnostics() {
     >
       {/* The boxed "spec" chip that sat opposite this heading is gone: it
           restated the descriptor beneath the title in other words. */}
-      <div className="mb-6">
+      <div className="section-rule pt-6 mb-6">
         <p className="section-no mb-1">§ 01</p>
         <h2 className="section-title">Diagnostics and repair</h2>
         <p className="section-note mt-1">

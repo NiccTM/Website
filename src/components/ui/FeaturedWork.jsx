@@ -61,10 +61,15 @@ export default function FeaturedWork() {
       className="relative z-10 px-5 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full mt-14"
     >
       <div className="section-rule section-split pt-6 pb-4">
-        <div>
+        {/* From lg the heading stays beside the entries while they scroll
+            (under the 56px masthead), instead of sitting alone at the top of
+            a column that is otherwise empty for the section's full height.
+            The second note explains the marks, which first appear here. */}
+        <div className="lg:sticky lg:top-20 self-start">
           <p className="section-no" aria-hidden="true">§ 01</p>
           <h2 id="featured-heading" className="section-title mt-1">Selected engineering work</h2>
           <p className="section-note mt-3">The decision that mattered in each, and what was actually shown.</p>
+          <p className="section-note mt-3">A mark after a result says how it is known: MEAS measured, OBS observed. No mark means there is no result to measure yet.</p>
         </div>
 
         <div className="min-w-0">

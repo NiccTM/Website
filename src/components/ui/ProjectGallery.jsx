@@ -7,18 +7,21 @@ import ProjectModal from './ProjectModal'
 import { thumbSrc } from '../../utils/thumbs'
 import Picture from './Picture'
 
-// ─── Card-level hero images keyed by project id ───────────────────────────────
-const PROJECT_IMAGES = {
+// ─── Entry images keyed by project id ─────────────────────────────────────────
+/* Only material from the project itself: a photograph of the hardware, a
+   render or test frame it produced, a screen of the app, or the team. An entry
+   with no such material has no image and reads as a text entry; it is not given
+   a stand-in. (Final acceptance, Release 11: Consultation, Whistler and Feeble
+   Presence had landscape photographs from the Photography gallery -- Parliament
+   in Ottawa, the hills above Kelowna, water -- which looked like project
+   material and were not. They were removed, not replaced.) */
+export const PROJECT_IMAGES = {
   'bldc-motor':       '/motor-proto.jpg',
   'nupower-p100':     '/nupower-p100-opened.jpg',
-  'water-contact':    '/Water_Sense_AerospaceTeam_PCB.jpg',
   ecosort:            '/20260321_210541.jpg',
-  'feeble-presence':  '/Water wavy August 9.jpg',
   'delorean-apsc171': '/DeLorean.png',
   unbox:              '/UnBox.jpg',
   firesense:          '/FireSense.jpg',
-  consultation:       '/Remastered Photos/Canadian Parliament Building 1.jpg',
-  whistler:           '/Remastered Photos/Kelowna Mountains.jpg',
   // Software dashboards -- 16:10 hero crops of a real app screen.
   algotraderos:       '/project-heroes/algotraderos.png',
   tracesight:         '/project-heroes/tracesight.png',
@@ -192,6 +195,16 @@ function CaseStudies({ skill }) {
   )
 }
 
+/* An empty Ref. or Result cell: a dash for sight, "No placing" for speech. */
+function None({ what }) {
+  return (
+    <>
+      <span aria-hidden="true" style={{ color: 'var(--text-muted)' }}>—</span>
+      <span className="sr-only">No {what}</span>
+    </>
+  )
+}
+
 function Register({ skill, onOpen }) {
   const none = ORDERED.every((p) => !matchesSkill(skill, p.id))
   return (
@@ -201,7 +214,7 @@ function Register({ skill, onOpen }) {
           <p className="section-no" aria-hidden="true">§ 02</p>
           <h2 id="register-heading" className="section-title mt-1">Register</h2>
         </div>
-        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Every entry, by section. A title opens its details.</p>
+        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Every entry, by section. A title opens its details. A dash means none: no course reference, or no placing.</p>
       </div>
       <table className="register register-entries w-full">
         <caption className="sr-only">All projects, by section</caption>
@@ -211,7 +224,7 @@ function Register({ skill, onOpen }) {
             <th scope="col" className="hidden md:table-cell w-[7.5rem]"><span className="sr-only">Photograph</span></th>
             <th scope="col">Entry</th>
             <th scope="col" className="hidden lg:table-cell w-[7rem]">Ref.</th>
-            <th scope="col" className="hidden lg:table-cell w-[13rem]">Result</th>
+            <th scope="col" className="hidden lg:table-cell w-[12rem]">Result</th>
           </tr>
         </thead>
         {none && (
@@ -276,9 +289,22 @@ function Register({ skill, onOpen }) {
                         </p>
                       )}
                     </td>
-                    <td className="hidden lg:table-cell whitespace-nowrap pt-3">{p.course ?? '—'}</td>
+                    {/* The dash is drawn for sight and spoken as a word: a
+                        screen reader otherwise reads "em dash", or nothing. */}
+                    <td className="hidden lg:table-cell whitespace-nowrap pt-3">{p.course ?? <None what="course reference" />}</td>
                     <td className="hidden lg:table-cell pt-3">
-                      {res.length ? res.map((x) => <span key={x.id} className="block">{x.label}</span>) : '—'}
+                      {/* "1st Place · Project Impact" as two lines, placing then
+                          category, neither wrapping: one run-on label broke
+                          mid-phrase across three or four lines in this column. */}
+                      {res.length ? res.map((x) => {
+                        const [placing, ...rest] = x.label.split(' · ')
+                        return (
+                          <span key={x.id} className="block mb-1.5 last:mb-0 leading-snug">
+                            <span className="block whitespace-nowrap">{placing}</span>
+                            {rest.length > 0 && <span className="block whitespace-nowrap text-sm" style={{ color: 'var(--text-secondary)' }}>{rest.join(' · ')}</span>}
+                          </span>
+                        )
+                      }) : <None what="placing" />}
                     </td>
                   </tr>
                 )

@@ -56,3 +56,18 @@ measured, what failed, what changed, what is still unknown. First person,
 - `src/styles/index.css` is CRLF; keep it that way.
 - Private data (device serials, Windows paths, MACs, hashes, the private term
   list) never enters this repository.
+
+## Verifying a change
+
+`LAUNCH_CHECKLIST.md` is the release gate. In short:
+
+- Look at rendered screenshots, not only test output, and scroll every lazy
+  section into view first; several pages load sections on scroll and a
+  capture taken too early shows blanks that are not in the page.
+- Check Chromium, Firefox and WebKit, both themes, narrow and wide.
+- Recheck every figure you touch against its source; never strengthen a
+  claim or fill a gap with a plausible number.
+- Classify findings as Critical, Major, Minor or Optional, write the
+  acceptance criterion before the fix, and add a regression test per defect.
+- A fix is not verified because one screenshot no longer shows it; reproduce
+  the original condition and show it gone.

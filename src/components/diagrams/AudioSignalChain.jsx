@@ -10,6 +10,7 @@ import ReactFlow, {
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { audioChain } from '../../data/config'
+import { canvasHeightFor } from '../../utils/canvasHeight'
 
 function AudioNode({ data }) {
   /* React Flow's wrapper is already focusable and already claims
@@ -27,7 +28,10 @@ function AudioNode({ data }) {
         {data.label}
       </div>
       <div className="font-sans mt-0.5" style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-        {data.room} · {data.type?.toUpperCase()}
+        {/* The room is the section heading above this diagram, so repeating it
+            on every node said nothing. It is shown only for a node that sits
+            in another room than its section. */}
+        {data.otherRoom && <>{data.otherRoom} · </>}{data.type?.toUpperCase()}
       </div>
       <Handle type="source" position={Position.Right} />
     </div>
@@ -41,7 +45,7 @@ function buildNodes(chain, onSelect) {
     id: n.id,
     type: 'audioNode',
     position: n.position,
-    data: { label: n.label, type: n.type, room: n.room, specs: n.specs, onSelect },
+    data: { label: n.label, type: n.type, room: n.room, otherRoom: n.room !== chain.label ? n.room : null, specs: n.specs, onSelect },
   }))
 }
 
@@ -53,7 +57,9 @@ const edgeStyle = {
 function buildEdges(chain) {
   return chain.edges.map((e) => ({
     ...e,
-    animated: true,
+    /* Static since R11: the marching-dash animation ran forever and stated
+       nothing (signal does not flow faster or slower here). */
+    animated: false,
     style: edgeStyle,
   }))
 }
@@ -62,6 +68,11 @@ function FlowSection({ id, title, chain }) {
   const [selected, setSelected] = useState(null)
   const [nodes, , onNodesChange] = useNodesState(buildNodes(chain, setSelected))
   const [edges, , onEdgesChange] = useEdgesState(buildEdges(chain))
+  /* Canvas height from the diagram's own extent. A fixed clamp(180px, 20vh,
+     320px) made fitView shrink the five- and seven-node rooms until their
+     labels rendered at about 7px; at this height fitView settles at zoom 1
+     (maxZoom stops small rooms being blown up instead). */
+  const canvasHeight = canvasHeightFor(chain.nodes)
 
   return (
     <div className="mb-10">
@@ -72,7 +83,7 @@ function FlowSection({ id, title, chain }) {
       {/* Desktop */}
       <div
         className="panel-recessed relative hidden sm:block overflow-hidden"
-        style={{ height: 'clamp(180px, 20vh, 320px)' }}
+        style={{ height: `${canvasHeight}px` }}
       >
         {/* id must be unique per instance, and there are several: one
             FlowSection per room here, plus SystemArchitecture on the same page.
@@ -89,7 +100,7 @@ function FlowSection({ id, title, chain }) {
           onEdgesChange={onEdgesChange}
           nodeTypes={nodeTypes}
           fitView
-          fitViewOptions={{ padding: 0.25 }}
+          fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
           proOptions={{ hideAttribution: true }}
           panOnDrag
           zoomOnScroll={false}
@@ -149,7 +160,7 @@ function FlowSection({ id, title, chain }) {
 export default function AudioSignalChain({ sectionId }) {
   return (
     <section id={sectionId} className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-      <p className="section-no mb-1">§ 04</p>
+      <p className="section-no mb-1 section-rule pt-6">§ 04</p>
       <h2 className="section-title">Signal chains</h2>
       <p className="section-note mt-1 mb-8">
         Click any node for specs

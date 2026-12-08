@@ -23,7 +23,7 @@ export const MOTOR_EVIDENCE = {
     quantity: 'Clean spin-up on the revised winding',
     lines: [
       ['Seen', 'On the bench after the rewind, and in the demo video on this page.'],
-      ['Not taken', 'No speed, current or torque reading is recorded for the run.'],
+      ['Not taken', 'No speed, current or torque reading was logged for the run. The bench supply’s display is visible in the demo video, and someone in it gives a rough speed estimate from counting frames in slow motion; neither was recorded as a measurement.'],
     ],
   },
   permeability: {

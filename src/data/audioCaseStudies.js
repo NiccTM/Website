@@ -56,8 +56,9 @@ export const CAR_AUDIO = {
   ],
 
   measurement: [
-    'I used a miniDSP UMIK-1 with the calibration file issued for its serial number, recording 48 kHz, 24-bit PCM on a Linux workstation and analysing it in Python with NumPy and SciPy. Rather than trust one microphone position, I measured at several points around my head position and averaged them, so no single position’s interference pattern could drive the correction. Repeat measurements at the same points checked that the results held from one run to the next.',
+    'I used a miniDSP UMIK-1 with the calibration file issued for its serial number, recording 48 kHz, 24-bit PCM on a Linux workstation and analysing it in Python with NumPy and SciPy. My project summary describes measuring at several points around my head position and averaging them, so that no single position’s interference pattern drives the correction, and repeating measurements at the same points to check that the results held from one run to the next. That description has not been rechecked against the analysis package for this write-up.',
     'That measurement setup is separate from the phone that plays music in the car now. The original recordings describe the car’s own system before any EQ existed; the phone settings came later.',
+    'The number of microphone positions, and the smoothing and level normalisation applied before averaging, are not given here: I could not recheck them against the analysis package for this write-up, and I would rather leave them out than quote them from memory.',
   ],
   sourceNote:
     'The measured figures on this page come from my analysis package, which is on another computer and was not re-run for this write-up. The filter curves and the headroom figures are calculated on this page from the settings in use.',
@@ -98,17 +99,20 @@ export const CAR_AUDIO = {
     right: { preGainDb: -5, bands: [{ fHz: 90, gainDb: -0.6, q: 1.5 }, { fHz: 240, gainDb: -0.7, q: 2.0 }] },
   },
 
-  // Why F1. From the project summary's own reasoning: a compromise between
-  // reducing the bass asymmetry and keeping tonal balance and headroom.
+  // Why F1. The only documented reasoning available here is the project
+  // summary's one line: a compromise between reducing the bass asymmetry and
+  // keeping tonal balance and headroom. Final acceptance (R11): the fuller
+  // rationale this page used to give was inferred, not documented, so it is
+  // stated as not yet reconstructed until the evidence package is re-read.
   choosing: [
     'F1 is the filter set I chose for Stage 2, and it is deliberately modest: two filters per channel, no filter boosting more than 2 dB or cutting more than 1 dB, and no Q above 2. The left channel is lifted at 90 Hz and 240 Hz, the right channel is trimmed slightly at the same two frequencies, and the pre-gains put the left channel 1 dB above the right overall.',
-    'Larger filters would have closed more of the measured gap. I held back for three reasons. The cause of the asymmetry is unknown, and in a cabin this small the bass changes noticeably over a few centimetres, so a large correction could easily fit my microphone positions instead of the car. Every extra decibel of boost comes straight out of digital headroom. And big per-channel bass boosts would undo the tonal balance Stage 1 had just set. F1 brings the 200–300 Hz imbalance down by a useful amount while keeping every filter small.',
+    'My project summary describes F1 as a compromise between reducing the bass asymmetry and keeping the tonal balance and the headroom. The detailed rationale for choosing F1 over larger filter sets has not yet been independently reconstructed from the original evidence package, so I do not present one here as a documented decision. What the settings themselves show is that every filter is small, and the model predicts a partial reduction of the 200–300 Hz imbalance, not its removal (section 06).',
   ],
 
   prediction: [
     'Two imbalance figures appear on this page, and they are not the same measurement. 6.77 dB is the largest left/right difference across the standard bands in my analysis. 7.34 dB is the F1 evaluation’s own figure, taken over 200–300 Hz, the region around the 240 Hz filters. The two are calculated over different frequency windows, which is why the 200–300 Hz figure can come out higher than the largest standard-band figure. They should not be compared directly.',
     'With F1 in place, the model predicts the 200–300 Hz imbalance drops from 7.34 dB to 3.92 dB, a reduction of 3.42 dB. That comes from the measured responses and the filter maths, not from a new measurement of the car.',
-    'The prediction is not uniform. In some bands the model has the channels slightly less alike after correction than before. I accepted that because F1 reduces the asymmetry where it was largest. It reduces the asymmetry; it does not remove it.',
+    'The prediction is not uniform. In some bands the model has the channels slightly less alike after correction than before; the reduction is predicted where the asymmetry was largest. In the model, F1 reduces the asymmetry; it does not remove it.',
   ],
 
   gainStaging: [
@@ -227,7 +231,7 @@ export const HOME_THEATRE = {
   chainCheck: [
     'The first problem was in the measurement chain, not the room. REW could not read sensible live levels from the microphone. Windows’ Voice Clarity noise suppression was running on the UMIK-1 input and gating the signal, which is the last thing a measurement microphone needs. With that one input setting turned off, REW read the room’s noise floor and the sweeps became usable.',
     'Each sweep ran at −20 dBFS (−30 dBFS for the subwoofer) with REW’s 80 dB SPL abort limit on, one channel at a time, with the microphone fixed at the centre seat at ear height. A front-left anchor sweep at the end of each set checked that the microphone had not moved; it repeated to within 0.04 ms over 40 minutes.',
-    'Two more problems turned up along the way. The subwoofer was on its automatic standby setting and went to sleep between sweeps, which took the bass out of one measurement. A short wake-up burst before each sweep fixed it, and the repeat matched the original’s shape at exactly the 5.0 dB lower level I had set. REW’s timing reference also turned out to jump between two states about 0.5 ms apart, roughly 27 samples at 48 kHz. Repeats always landed on one state or the other, so I measured the channels that mattered at least twice and accounted for the jump in the timing and phase analysis instead of trusting single readings.',
+    'Two more problems turned up along the way. The subwoofer most likely dropped into its automatic standby between sweeps, which took the bass out of one measurement; I did not see its standby light, so that cause is inferred. A short wake-up burst before each sweep fixed it, and the repeat matched the original’s shape at exactly the 5.0 dB lower level I had set. REW’s timing reference also turned out to jump between two states about 0.5 ms apart, roughly 27 samples at 48 kHz. Repeats always landed on one state or the other, so I measured the channels that mattered at least twice and accounted for the jump in the timing and phase analysis instead of trusting single readings.',
   ],
 
   responses: [

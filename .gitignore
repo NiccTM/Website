@@ -24,3 +24,14 @@ dist-ssr
 # published -- this repo is public and draft self-promotion copy sitting next
 # to the engineering work reads oddly to anyone browsing it.
 notes/
+
+# Browser regression suite artefacts (playwright.config.mjs, E2E_ARTIFACTS_DIR)
+test-results/
+playwright-report/
+graphify-out/
+
+# Optional Playwright storage state for the deployment smoke (E2E_STORAGE_STATE):
+# it can hold session cookies, so it must never be committed.
+.auth/
+e2e/.auth/
+storage-state*.json

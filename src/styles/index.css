@@ -528,6 +528,19 @@ video:focus-within {
    not draw a ring the way a real control does. */
 main:focus { outline: none; }
 
+/* ── Forced colours (Windows contrast themes) ───────────────────────────── */
+/* The audio figures draw their text with SVG fill and their plot areas with
+   their own backgrounds. In forced colours the panel behind the drawing turned
+   to the system background while the text kept its authored colour, so a Lab
+   chart under a dark contrast theme had 1.2-2.7:1 axis labels (R11 final
+   acceptance). Keeping the whole drawing in its authored colours keeps the
+   contrast it has in the normal themes (4.5:1 or better) and keeps colour
+   meaning in the series. The caption, legend and data table around it still
+   follow the system colours. */
+@media (forced-colors: active) {
+  .fig-box { forced-color-adjust: none; }
+}
+
 /* ── Prevent horizontal overflow on mobile ───────────────────────────────── */
 html, body { overflow-x: hidden; max-width: 100vw; }
 
@@ -981,6 +994,14 @@ html, body { overflow-x: hidden; max-width: 100vw; }
   @media (max-width: 479px) {
     .spec-grid > div, .spec-grid > span { grid-template-columns: minmax(0, 1fr); }
   }
+  /* A spec grid set as one ruled row of cells (Home's facts from lg): label
+     above value, cells separated by space rather than more rules. */
+  @media (min-width: 1024px) {
+    .spec-row { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; border-bottom: 1px solid var(--seam); }
+    /* align-content: start, or a short cell's rows stretch to the tallest
+       cell's height and its value drops below its neighbours'. */
+    .spec-row > div { grid-template-columns: minmax(0, 1fr); align-content: start; border-bottom: 0; padding: 0.75rem 0 0.85rem; }
+  }
 
 
   /* ── Register: an index table, ruled like a parts list ─────────────────── */
@@ -1103,31 +1124,6 @@ html, body { overflow-x: hidden; max-width: 100vw; }
      "Page-specific treatments"). Keep them different: a second route copying
      one of these is how the template comes back. */
 
-  /* Hobbies -- logbook plate: a recessed well beside the title. Rows are a
-     ruled list, legend left and value right, the way a rating plate pairs a
-     quantity with its figure. Linked rows keep the 2.5rem key height. */
-  .header-plate { padding: 0.85rem 1rem 0.6rem; }
-  .header-plate-rows { list-style: none; margin: 0; padding: 0; }
-  .header-plate-rows > li + li { border-top: 1px solid var(--seam); }
-  .header-plate-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 2.5rem;
-    padding: 0.55rem 0;
-    color: var(--text-primary);
-  }
-  .header-plate-label { color: var(--text-muted); flex: none; }
-  .header-plate-value { font-size: 0.875rem; line-height: 1.4; text-align: right; min-width: 0; }
-  .header-plate-link { text-decoration: none; }
-  .header-plate-link .header-plate-value {
-    text-decoration: underline;
-    text-decoration-color: var(--text-muted);
-    text-underline-offset: 0.2em;
-  }
-  .header-plate-link:hover .header-plate-value { text-decoration-color: currentColor; }
-
   /* Projects -- catalogue strip: the label band on an archive drawer. One
      ruled row across the full width, a cell per section, counts in the
      readout face. Cells wrap at narrow widths rather than shrinking. */
@@ -1203,7 +1199,11 @@ html, body { overflow-x: hidden; max-width: 100vw; }
       column-gap: 2rem;
     }
     .service-entry .service-photos { margin-bottom: 0; }
-    .service-entry.service-entry-brief { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+    /* One text axis for every entry (R11 design review: brief, single and
+       shared entries used 3/9, 4/8 and 6/6, so the text started at three
+       different x positions down the page). A brief entry keeps its smaller
+       photo inside the same column instead of narrowing the column. */
+    .service-entry.service-entry-brief .service-photos { max-width: 75%; }
     /* Shared entries (one job, several photos) stack until xl, so the strip
        runs the full width; from xl the row splits evenly. */
     .service-entry.service-entry-shared {
@@ -1215,7 +1215,7 @@ html, body { overflow-x: hidden; max-width: 100vw; }
   }
   @media (min-width: 1280px) {
     .service-entry.service-entry-shared {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
       grid-template-areas: "photos text" "photos actions";
       grid-template-rows: auto 1fr;
     }

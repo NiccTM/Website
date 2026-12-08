@@ -3,16 +3,11 @@ import { lazyWithReload } from '../../utils/lazyWithReload'
 
 const InteractiveTurntable = lazyWithReload(() => import('../3d/InteractiveTurntable'))
 
-// ─── Mock fallback data ───────────────────────────────────────────────────────
-// Shown when the Discogs API is unavailable (e.g. missing PAT in dev).
-const MOCK_RELEASES = [
-  { id: 1, artist: 'Pink Floyd',      title: 'The Dark Side of the Moon', year: 1973, cover_image: null },
-  { id: 2, artist: 'Led Zeppelin',    title: 'Led Zeppelin IV',           year: 1971, cover_image: null },
-  { id: 3, artist: 'Miles Davis',     title: 'Kind of Blue',              year: 1959, cover_image: null },
-  { id: 4, artist: 'The Beatles',     title: 'Abbey Road',                year: 1969, cover_image: null },
-  { id: 5, artist: 'David Bowie',     title: 'Heroes',                    year: 1977, cover_image: null },
-  { id: 6, artist: 'Radiohead',       title: 'OK Computer',               year: 1997, cover_image: null },
-]
+/* R11: there is no sample fallback. When Discogs could not be reached, a
+   key labelled for sample records used to fill this section with six famous albums
+   that are not taken from the collection -- invented content on a page about a
+   real record collection. The failure state now offers Retry and the
+   collection itself on Discogs. */
 
 // ─── Data fetching with retry ─────────────────────────────────────────────────
 
@@ -20,7 +15,6 @@ function useCollection() {
   const [data,     setData]    = useState([])
   const [loading,  setLoading] = useState(true)
   const [error,    setError]   = useState(null)
-  const [isMock,   setIsMock]  = useState(false)
   const [attempt,  setAttempt] = useState(0)
 
   useEffect(() => {
@@ -47,7 +41,7 @@ function useCollection() {
       .then((json) => {
         if (!cancelled) {
           if (!Array.isArray(json)) throw new Error('Unexpected payload shape from /api/discogs.')
-          setData(json); setIsMock(false)
+          setData(json)
         }
       })
       .catch((err) => {
@@ -61,9 +55,8 @@ function useCollection() {
   }, [attempt])
 
   const retry    = useCallback(() => setAttempt((n) => n + 1), [])
-  const useMock  = useCallback(() => { setData(MOCK_RELEASES); setIsMock(true); setError(null) }, [])
 
-  return { data, loading, error, isMock, retry, useMock }
+  return { data, loading, error, retry }
 }
 
 // ─── Album card ───────────────────────────────────────────────────────────────
@@ -77,15 +70,18 @@ function AlbumCard({ release, onClick }) {
     <button
       onClick={() => onClick(release)}
       className="panel flex flex-col text-left overflow-hidden"
-      aria-label={`${release.artist} -- ${release.title}`}
     >
-      {/* Spans, not divs/ps: a button may only contain phrasing content. */}
+      {/* Spans, not divs/ps: a button may only contain phrasing content.
+          No aria-label (R11 final acceptance): the button is named by its
+          visible title and artist, in the order they are shown, so speech
+          input can use what is on screen (WCAG 2.5.3). The cover repeats that
+          text, so it is decorative here. */}
       <span className="panel-recessed block p-1 m-1.5 mb-0">
         <span className="block aspect-square overflow-hidden">
           {release.cover_image && !imgError ? (
             <img
               src={release.cover_image}
-              alt={`${release.artist} -- ${release.title}`}
+              alt=""
               loading="lazy"
               decoding="async"
               onError={() => setImgError(true)}
@@ -131,7 +127,7 @@ function SkeletonGrid() {
 
 // ─── Error state ──────────────────────────────────────────────────────────────
 
-function ErrorState({ message, onRetry, onMock }) {
+function ErrorState({ message, onRetry }) {
   return (
     <div className="panel-recessed p-6 flex flex-col gap-4">
       <div>
@@ -149,10 +145,14 @@ function ErrorState({ message, onRetry, onMock }) {
           <span aria-hidden="true" className="material-symbols-rounded text-sm">refresh</span>
           Retry
         </button>
-        <button onClick={onMock} className="key key-sm">
-          <span aria-hidden="true" className="material-symbols-rounded text-sm">library_music</span>
-          Load sample records
-        </button>
+        <a
+          href="https://www.discogs.com/user/NiccTM/collection"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="register-link self-center"
+        >
+          The collection on Discogs
+        </a>
       </div>
     </div>
   )
@@ -161,7 +161,7 @@ function ErrorState({ message, onRetry, onMock }) {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function VinylArchive() {
-  const { data, loading, error, isMock, retry, useMock } = useCollection()
+  const { data, loading, error, retry } = useCollection()
   const [selected, setSelected] = useState(null)
 
   return (
@@ -170,7 +170,7 @@ export default function VinylArchive() {
       className="relative z-10 px-5 py-10 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full"
     >
       {/* Header */}
-      <div className="flex items-end justify-between flex-wrap gap-3 mb-6">
+      <div className="section-rule pt-6 flex items-end justify-between flex-wrap gap-3 mb-6">
         <div>
           <p className="section-no mb-1">§ 05</p>
           <h2 className="section-title">Vinyl archive</h2>
@@ -179,8 +179,6 @@ export default function VinylArchive() {
               ? 'Fetching collection\u2026'
               : error
               ? 'Collection unavailable'
-              : isMock
-              ? `${data.length} sample records · Connect Discogs for your full collection`
               : `${data.length} records · Click to inspect on the platter`}
           </p>
         </div>
@@ -196,7 +194,7 @@ export default function VinylArchive() {
       </div>
 
       {loading && <SkeletonGrid />}
-      {error && <ErrorState message={error} onRetry={retry} onMock={useMock} />}
+      {error && <ErrorState message={error} onRetry={retry} />}
 
       {!loading && !error && data.length > 0 && (
         <div

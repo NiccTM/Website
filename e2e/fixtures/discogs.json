@@ -1,0 +1,86 @@
+[
+  {
+    "id": 9000001,
+    "artist": "Test Artist",
+    "title": "Fixture Record 1",
+    "year": 1991,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-1"
+  },
+  {
+    "id": 9000002,
+    "artist": "Test Artist",
+    "title": "Fixture Record 2",
+    "year": 1992,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-2"
+  },
+  {
+    "id": 9000003,
+    "artist": "Test Artist",
+    "title": "Fixture Record 3",
+    "year": 1993,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-3"
+  },
+  {
+    "id": 9000004,
+    "artist": "Test Artist",
+    "title": "Fixture Record 4",
+    "year": 1994,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-4"
+  },
+  {
+    "id": 9000005,
+    "artist": "Test Artist",
+    "title": "Fixture Record 5",
+    "year": 1995,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-5"
+  },
+  {
+    "id": 9000006,
+    "artist": "Test Artist",
+    "title": "Fixture Record 6",
+    "year": 1996,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-6"
+  },
+  {
+    "id": 9000007,
+    "artist": "Test Artist",
+    "title": "Fixture Record 7",
+    "year": 1997,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-7"
+  },
+  {
+    "id": 9000008,
+    "artist": "Test Artist",
+    "title": "Fixture Record 8",
+    "year": 1998,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-8"
+  },
+  {
+    "id": 9000009,
+    "artist": "Test Artist",
+    "title": "Fixture Record 9",
+    "year": 1999,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-9"
+  },
+  {
+    "id": 9000010,
+    "artist": "Test Artist",
+    "title": "Fixture Record 10",
+    "year": 2000,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-10"
+  },
+  {
+    "id": 9000011,
+    "artist": "Test Artist",
+    "title": "Fixture Record 11",
+    "year": 2001,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-11"
+  },
+  {
+    "id": 9000012,
+    "artist": "Test Artist",
+    "title": "Fixture Record 12",
+    "year": 2002,
+    "cover_image": "/api/image-proxy?url=e2e-fixture-12"
+  }
+]

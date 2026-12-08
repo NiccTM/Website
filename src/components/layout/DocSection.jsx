@@ -11,11 +11,16 @@
 
    Static, not a scroll reveal: content that starts at opacity 0 is invisible
    to the prerendered page and to anything that reads the HTML without
-   running it. `id` must be unique on the page; it labels the section. */
+   running it. `id` must be unique on the page; it labels the section.
+
+   `n` is optional (R11). Numbering is for documents a reader navigates or
+   cross-references (case studies, the reference write-up, the CD service
+   record, the colophon); About is five short prose sections, so it has
+   rules and titles but no numbers. */
 export default function DocSection({ id, n, title, split = false, className = '', children }) {
   const label = (
     <>
-      <p aria-hidden="true" className="section-no mb-1">§ {n}</p>
+      {n && <p aria-hidden="true" className="section-no mb-1">§ {n}</p>}
       <h2 id={id} className={`section-title${split ? '' : ' mb-3'}`}>
         {title}
       </h2>

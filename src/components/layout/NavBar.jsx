@@ -79,16 +79,19 @@ function Wordmark({ onClick }) {
       onClick={onClick}
       className="flex items-baseline gap-3 shrink-0 select-none py-2"
       style={{ color: 'var(--text-primary)' }}
-      aria-label="Nic Piraino, home"
     >
+      {/* Named by its content, not an aria-label (R11, WCAG 2.5.3 Label in
+          Name): "Nic Piraino, home" left out the visible "Electrical
+          engineering", so a speech-input user saying what they see did not
+          match the name. The plate is in the name wherever it is shown; the
+          sr-only suffix says where the link goes. */}
       <span className="font-display" style={{ fontSize: '1.0625rem', fontWeight: 700 }}>
         Nic Piraino
       </span>
-      {/* The maker's plate under a model name. Decorative restatement of the
-          discipline, so it is hidden from the link's accessible name. */}
-      <span aria-hidden="true" className="legend hidden sm:inline lg:hidden xl:inline" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem' }}>
+      <span className="legend hidden sm:inline lg:hidden xl:inline" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem' }}>
         Electrical engineering
       </span>
+      <span className="sr-only">, home</span>
     </NavLink>
   )
 }
@@ -118,7 +121,7 @@ export default function NavBar() {
   return (
     <>
       <nav
-        className="stripe-rail sticky top-0 z-50 w-full"
+        className="stripe-rail relative z-50 w-full"
         style={{
           backgroundColor: 'var(--nav-bg)',
           borderBottom: '1px solid var(--nav-border)',

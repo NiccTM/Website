@@ -19,7 +19,11 @@ import { useEffect, useRef, useState } from 'react'
  * expansion from placeholder to real content happens off-screen, where a
  * layout shift costs nothing. Both routes measure CLS 0 and must stay there.
  */
-export default function WhenVisible({ children, rootMargin = '600px', minHeight = 260 }) {
+/* placeholder (R11): what to render until the section is near. Pass the
+   section's own head, so its heading is in the document (and the prerendered
+   HTML) from the start: heading navigation finds it, and the reserved space is
+   labelled rather than a blank gap before the footer. */
+export default function WhenVisible({ children, rootMargin = '600px', minHeight = 260, placeholder = null }) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
 
@@ -49,7 +53,7 @@ export default function WhenVisible({ children, rootMargin = '600px', minHeight 
   // sets its own, so this never fights the component it is wrapping.
   return (
     <div ref={ref} style={visible ? undefined : { minHeight }}>
-      {visible ? children : null}
+      {visible ? children : placeholder}
     </div>
   )
 }

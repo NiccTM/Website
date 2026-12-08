@@ -1,81 +1,67 @@
 import { useState } from 'react'
 import { archiveData } from '../../data/config'
 import ImageLightbox from '../ui/ImageLightbox'
-import { thumbSrc } from '../../utils/thumbs'
-import { gridColsFor } from '../../utils/gridCols'
+import { thumbSrc, photoDims } from '../../utils/thumbs'
 import Picture from '../ui/Picture'
 
-// ─── Image card ───────────────────────────────────────────────────────────────
-/* Photograph in a recessed window, caption on the panel beneath it. Nothing is
-   drawn over the picture. A real <button>, so the photo opens from the
-   keyboard as well as the mouse. */
+/* One photograph at its own proportions, in a hairline frame, with its label
+   and caption beneath. A real <button> opens the full-size view.
+
+   R11: these were 4:3 cover-cropped tiles in panels. The hi-fi rack is a
+   portrait photograph (3000x4000), so a 4:3 crop anchored at the top cut the
+   Luxman cassette deck -- one of the three machines its own label names --
+   out of the picture. Now nothing is cropped. In a row, each figure's flex
+   weight is its aspect ratio, so every photo in the row comes out the same
+   height and the row fills its width without stretching anything. */
 function ArchiveImage({ image }) {
   const [lightbox, setLightbox] = useState(false)
+  const dims = photoDims(image.src) ?? { w: 4, h: 3 }
+  const ratio = dims.w / dims.h
 
   return (
-    <>
+    <figure className="min-w-0 m-0 sm:[flex:var(--ratio)_1_0%]" style={{ '--ratio': ratio }}>
       <button
         type="button"
         aria-label={`Open ${image.label} full size`}
         onClick={() => setLightbox(true)}
-        className="panel flex flex-col overflow-hidden text-left w-full cursor-zoom-in"
+        className="figure-frame block w-full cursor-zoom-in"
+        style={{ aspectRatio: `${dims.w} / ${dims.h}`, background: 'var(--panel-recessed)' }}
       >
-        {/* Spans, not divs/ps: a button may only contain phrasing content. */}
-        <span className="panel-recessed block p-1 m-2 mb-0">
-          <span className="block overflow-hidden" style={{ aspectRatio: '4/3' }}>
-            <Picture
-              src={thumbSrc(image.src)}
-              loading="lazy"
-              decoding="async"
-              alt={image.label}
-              className="w-full h-full object-cover"
-              /* objectPosition top: several of these are PORTRAIT photos (the hi-fi
-                 rack, the headphone, the GPU) shown in a 4:3 landscape box. Centred
-                 cover-cropping sliced out the vertical middle -- for the rack that
-                 meant a band of bare shelf with the turntable cropped away, which
-                 read as if the photo were rotated. Anchoring to the top keeps the
-                 subject, which in every one of these shots sits at the top. */
-              style={{ objectPosition: 'top' }}
-            />
-          </span>
-        </span>
-        <span className="block px-3 pt-2.5 pb-3 flex-1">
-          <span className="block font-mono-data text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{image.label}</span>
-          <span className="block font-mono-data mt-0.5" style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{image.caption}</span>
-        </span>
+        <Picture
+          src={thumbSrc(image.src)}
+          width={dims.w}
+          height={dims.h}
+          loading="lazy"
+          decoding="async"
+          alt={image.alt ?? image.label}
+          className="block w-full h-full object-cover"
+        />
       </button>
+      <figcaption className="mt-2">
+        <span className="block text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{image.label}</span>
+        <span className="block text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>{image.caption}</span>
+      </figcaption>
 
       {lightbox && <ImageLightbox src={image.src} label={image.label} caption={image.caption} onClose={() => setLightbox(false)} />}
-    </>
+    </figure>
   )
 }
 
-// ─── Module card ──────────────────────────────────────────────────────────────
+// ─── Module ───────────────────────────────────────────────────────────────────
+/* Text on the left (what this is, and the equipment), photographs on the
+   right, from lg. A single landscape photo is capped so one workbench does
+   not become a 600px-tall banner. Below sm the photos stack. */
 function ArchiveModule({ mod, no }) {
+  const single = mod.images.length === 1
   return (
-    <div className="mb-10">
-      {/* Module header */}
-      <div className="flex items-end gap-3 mb-4 flex-wrap justify-between">
-        <div>
-          <p className="section-no mb-1">§ {String(no).padStart(2, '0')}</p>
-          <h2 className="section-title">{mod.title.charAt(0) + mod.title.slice(1).toLowerCase()}</h2>
-        </div>
-        <span className="font-mono-data text-sm" style={{ color: 'var(--text-muted)' }}>{mod.spec}</span>
+    <div className="section-rule section-split pt-6 mb-12">
+      <div>
+        <p className="section-no mb-1">§ {String(no).padStart(2, '0')}</p>
+        <h2 className="section-title">{mod.title.charAt(0) + mod.title.slice(1).toLowerCase()}</h2>
+        <p className="mt-3 max-w-[40ch]" style={{ color: 'var(--text-secondary)' }}>{mod.descriptor}</p>
+        <p className="section-note mt-2">{mod.spec}</p>
       </div>
-      <p className="font-mono-data text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-        {mod.descriptor}
-      </p>
-
-      {/* Image grid */}
-      {/* Single column under 480px. At 2 columns a phone card is ~182x136, which
-          is too small for a label plus a full caption.
-          Above that, columns are capped to the number of images, and the width
-          capped with them, for the reason given in utils/gridCols: these
-          modules hold one or two photos each, and a lone thumbnail in a
-          four-column track reads as a grid that failed to fill. The repairs
-          above are a service log rather than a grid (HardwareDiagnostics);
-          these stay a grid because here the photograph is the whole entry. */}
-      <div className={`grid gap-3 ${gridColsFor(mod.images.length, 'grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4')}`}>
+      <div className={`flex flex-col sm:flex-row gap-5 ${single ? 'max-w-[40rem]' : ''}`}>
         {mod.images.map((img) => (
           <ArchiveImage key={img.src} image={img} />
         ))}

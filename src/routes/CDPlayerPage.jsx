@@ -180,7 +180,7 @@ function Figure({ photo, eager = false }) {
 export default function CDPlayerPage() {
   usePageMeta(
     'CD Player Repair',
-    'Servicing the Sony transport in a Musical Fidelity A3.2 CD player: diagnosing intermittent mistracking, cleaning and relubricating the sled and loading mechanism, and tracing the residual fault to an ageing KSS-213B optical pickup.',
+    'Servicing the Sony transport in a Musical Fidelity A3.2 CD player: diagnosing intermittent mistracking, cleaning and relubricating the sled and loading mechanism, and why the fault that remains points to an ageing KSS-213B optical pickup.',
   )
 
   return (
@@ -190,8 +190,8 @@ export default function CDPlayerPage() {
         title={<>Musical Fidelity A3.2 CD Player</>}
         size="article"
         intro={<>
-          Diagnosing intermittent skipping, servicing the Sony CD mechanism, and tracing what
-          is left of the fault to a marginal KSS-213B optical pickup.
+          Diagnosing intermittent skipping, servicing the Sony CD mechanism, and why what is
+          left of the fault points to a marginal KSS-213B optical pickup.
         </>}
       />
 
@@ -199,8 +199,12 @@ export default function CDPlayerPage() {
           inference chain and the reader should know up front where it lands. */}
       <ServicePlate />
 
-      <div className="panel-recessed mb-12 px-4 py-4">
-        <p className="font-sans text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.75 }}>
+      {/* Ordinary prose, so it is set as prose. It sat in a recessed panel,
+          which gave a plain summary the weight of an instrument; the service
+          plate above is the one instrument-like element here, because it
+          reports the transport's state. The 68ch measure is kept. */}
+      <div className="mb-12">
+        <p className="font-sans max-w-[68ch]" style={{ color: 'var(--text-secondary)', lineHeight: 1.75 }}>
           My A3.2 developed intermittent tracking errors that made CDs skip and the elapsed time
           jump around. I opened it, found the original Sony KSS-213B pickup, serviced the sled rail
           and loading mechanism, cleaned the optical assembly and renewed the lubricant. That

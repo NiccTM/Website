@@ -57,14 +57,18 @@ test('legend width is inside the instanced wdth range', () => {
   assert.ok(stretch >= lo && stretch <= hi, `--legend-stretch ${stretch}% outside ${lo}-${hi}%`)
 })
 
-/* Route headers (contract section 15): five routes, five different
-   compositions. The recessed HeaderPlate belonged to /hobbies alone and was
-   removed from it in December 2026; a second copy anywhere is how the shared
-   template the headers replaced would come back. */
-test('the header plate is used by at most one route', () => {
+/* Route headers (contract section 15): different compositions per route.
+   The recessed HeaderPlate belonged to /hobbies alone, was removed from it in
+   December 2026 and deleted in R11. It must not come back, under that name or
+   as a plate beside a route title: that is how the shared template the
+   headers replaced would return. (Stricter than the R10 test, which allowed
+   one route.) */
+test('the header plate stays deleted and no route passes a plate', () => {
+  assert.ok(!existsSync(join(ROOT, 'src/components/layout/HeaderPlate.jsx')), 'HeaderPlate.jsx is back')
   const routes = readdirSync(join(ROOT, 'src/routes')).filter((f) => f.endsWith('.jsx'))
-  const users = routes.filter((f) => /<HeaderPlate\b/.test(read(`src/routes/${f}`)))
-  assert.ok(users.length <= 1, `HeaderPlate used by ${users.join(', ')}`)
+  const users = routes.filter((f) => /<HeaderPlate\b|\bplate=\{/.test(read(`src/routes/${f}`)))
+  assert.deepEqual(users, [], `a header plate is used by ${users.join(', ')}`)
+  assert.ok(!/header-plate/.test(read('src/styles/index.css')), 'header-plate styles are back')
 })
 
 /* The colophon imprint prints a commit date. It must be labelled as one, not

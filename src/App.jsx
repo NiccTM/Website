@@ -1,34 +1,109 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { useEffect, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
+import { useEffect, useRef, Suspense } from 'react'
 import { lazyWithReload } from './utils/lazyWithReload'
+import { scrollPlan, mayRecordScroll, mayPinAnchor } from './utils/scrollPlan'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 
-/* Scrolls to the top on a route change -- or, when the URL carries a hash, to
-   that element. Every route is a lazy chunk, so on a cross-page link such as
-   /projects#project-rover-craft the target does not exist yet when this effect
-   first runs. It starts at the top, then polls once per frame for up to ~2 s
-   and gives up (the page simply stays at the top). scrollIntoView() honours
-   the cards' scroll-mt-20, so the target clears the sticky header. */
+/* Scroll position across navigations.
+
+   New navigation (PUSH/REPLACE): to the top, or to the URL's hash. Every route
+   is a lazy chunk, so on a cross-page link such as /projects#project-rover-craft
+   the target does not exist yet when this runs: poll once per frame for up to
+   ~2 s. scrollIntoView() honours scroll-mt-20, so the target clears the header.
+
+   Back/Forward (POP): back to where this history entry was left, once the page
+   is tall enough to scroll there (the route's chunk may still be loading).
+
+   First mount: nothing, unless there is a hash and the reader has not moved.
+   The decision itself lives in utils/scrollPlan.js, where it is unit-tested.
+   R11 fix: this used to scrollTo(0, 0) on mount as well. The pages are
+   prerendered, so on a slow connection they are readable and scrollable before
+   React hydrates; measured on slow 4G, a reader who had scrolled 3,528 px down
+   /hobbies was thrown back to the top 130 ms later, when hydration finished. It
+   also overrode the browser's own restoration on reload. */
+const savedScroll = new Map()
+
 function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const location = useLocation()
+  const navType = useNavigationType()
+  const { pathname, hash, key } = location
+  const mounted = useRef(false)
+
+  // Remember this entry's position as the reader scrolls.
   useEffect(() => {
-    if (!hash) { window.scrollTo(0, 0); return undefined }
+    const save = () => { if (mayRecordScroll(window.history.state, key)) savedScroll.set(key, window.scrollY) }
+    window.addEventListener('scroll', save, { passive: true })
+    // No save() on cleanup: by then the next page may already have clamped the
+    // position, and that clamped value would overwrite the real one.
+    return () => window.removeEventListener('scroll', save)
+  }, [key])
+
+  useEffect(() => {
+    const first = !mounted.current
+    mounted.current = true
     let frame
     let cancelled = false
-    let target = hash.slice(1)
-    try { target = decodeURIComponent(target) } catch { /* use it as written */ }
-    window.scrollTo(0, 0)
     const deadline = performance.now() + 2000
-    const seek = () => {
-      if (cancelled) return
-      const el = document.getElementById(target)
-      if (el) { el.scrollIntoView(); return }
-      if (performance.now() < deadline) frame = requestAnimationFrame(seek)
+    const poll = (step) => {
+      const run = () => {
+        if (cancelled) return
+        if (step()) return
+        if (performance.now() < deadline) frame = requestAnimationFrame(run)
+      }
+      run()
     }
-    seek()
-    return () => { cancelled = true; cancelAnimationFrame(frame) }
-  }, [pathname, hash])
+
+    let unpin = () => {}
+    const plan = scrollPlan({ first, hash, navType, hasSaved: savedScroll.has(key), scrollY: window.scrollY })
+    if (plan === 'hash' || plan === 'hash-pin-only') {
+      let target = hash.slice(1)
+      try { target = decodeURIComponent(target) } catch { /* use it as written */ }
+      const find = () => document.getElementById(target)
+      // Lazy sections above the target (signal chains, vinyl) render after the
+      // jump and push it down the page; Safari has no scroll anchoring and
+      // Chrome's loses its anchor when a placeholder is swapped out. Hold the
+      // target in place until the page stops growing or the reader takes over.
+      const pin = () => {
+        const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+        const ro = new ResizeObserver(() => find()?.scrollIntoView({ behavior: 'instant' }))
+        const stop = () => { ro.disconnect(); clearTimeout(timer); inputs.forEach((t) => window.removeEventListener(t, stop)) }
+        const timer = setTimeout(stop, 4000)
+        inputs.forEach((t) => window.addEventListener(t, stop, { passive: true }))
+        ro.observe(document.body)
+        unpin = stop
+      }
+      // On a first load the browser may already have jumped to the prerendered
+      // anchor, or the reader may have scrolled: do not move them again.
+      if (plan === 'hash-pin-only') {
+        const el = find()
+        if (el && mayPinAnchor({
+          top: el.getBoundingClientRect().top,
+          viewport: window.innerHeight,
+          scrollY: window.scrollY,
+          scrollHeight: document.documentElement.scrollHeight,
+        })) pin()
+        return () => unpin()
+      }
+      if (!first) window.scrollTo(0, 0)
+      poll(() => {
+        const el = find()
+        if (el) { el.scrollIntoView(); pin(); return true }
+        return false
+      })
+    } else if (plan === 'none') {
+      return undefined
+    } else if (plan === 'restore') {
+      const y = savedScroll.get(key)
+      poll(() => {
+        if (document.documentElement.scrollHeight - window.innerHeight >= y) { window.scrollTo(0, y); return true }
+        return false
+      })
+    } else {
+      window.scrollTo(0, 0)
+    }
+    return () => { cancelled = true; cancelAnimationFrame(frame); unpin() }
+  }, [pathname, hash, key, navType])
   return null
 }
 

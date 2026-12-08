@@ -88,7 +88,8 @@ function Photograph() {
               key={p.src}
               type="button"
               onClick={() => show(i)}
-              aria-label={`Show photograph ${i + 1} of ${HERO_PHOTOS.length}: ${p.title}`}
+              /* Starts with the visible number (WCAG 2.5.3): "01", not "1". */
+              aria-label={`Photograph ${pad2(i + 1)} of ${pad2(HERO_PHOTOS.length)}: ${p.title}`}
               aria-current={i === current ? 'true' : undefined}
               className="key key-sm font-readout"
               style={{ minWidth: '2rem', padding: '0.25rem 0.4rem', letterSpacing: 0 }}
@@ -109,9 +110,34 @@ function Photograph() {
    October status strip is folded into them so the status is stated once. */
 const FACTS = [
   { label: 'Studying',   value: `${bio.program}, ${bio.school}` },
-  { label: 'Previously', value: `${bio.role}, ${bio.employer} (${bio.employerYears})`, to: '/hardware/reference' },
+  /* Only the employer is the link: the role and years are not a destination,
+     and a link that wrapped inside "(2024, / 2025, 2026)" read badly. */
+  { label: 'Previously', before: `${bio.role}, `, value: bio.employer, after: ` (${bio.employerYears})`, to: '/hardware/reference' },
   { label: 'Status',     value: bio.seeking, lamp: true },
 ]
+
+/* The facts are their own block so the grid can place them. Beside the
+   photograph they made the text column about 240px taller than the photo and
+   caption at 1440, which left a hole under the caption. On lg they now run as
+   one ruled strip under both columns; below lg they follow the links, before
+   the photograph, which is also their place in the DOM and the reading order. */
+function Facts({ className = '' }) {
+  return (
+    <dl className={`spec-grid spec-row ${className}`}>
+      {FACTS.map(({ label, value, to, lamp, before, after }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>
+            {lamp && <span aria-hidden="true" className="lamp lamp-ok mr-2 align-middle" />}
+            {before}
+            {to ? <Link to={to} className="register-link py-0">{value}</Link> : value}
+            {after}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 function Opening() {
   return (
@@ -136,18 +162,6 @@ function Opening() {
         I build hardware that has to answer to an instrument: precision analog,
         PCB design, embedded systems and electrical metrology.
       </p>
-
-      <dl className="spec-grid mt-7">
-        {FACTS.map(({ label, value, to, lamp }) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd className="flex items-baseline gap-2">
-              {lamp && <span aria-hidden="true" className="lamp lamp-ok self-center shrink-0" />}
-              {to ? <Link to={to} className="register-link py-0">{value}</Link> : <span>{value}</span>}
-            </dd>
-          </div>
-        ))}
-      </dl>
 
       <p className="flex flex-wrap gap-x-6 gap-y-2 mt-6">
         <Link to="/projects" className="text-link">Projects <span aria-hidden="true">→</span></Link>
@@ -219,9 +233,13 @@ export default function HomePage() {
           phone the LCP element is text rather than a photograph), the
           photograph on the right. No enclosing panel: the page is paper. */}
       <section className="relative z-10 px-5 pt-8 md:pt-14 sm:px-8 md:px-14 lg:px-20 xl:px-28 tv:px-40 max-w-[1600px] tv:max-w-[2400px] mx-auto w-full">
-        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start">
-          <Opening />
-          <Photograph />
+        {/* DOM order is text, facts, photograph (what a phone and a screen
+            reader get); from lg the grid puts the photograph beside the text
+            and the facts across both columns under them. */}
+        <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1 self-start"><Opening /></div>
+          <Facts className="lg:col-span-2 lg:row-start-2" />
+          <div className="min-w-0 lg:col-start-2 lg:row-start-1"><Photograph /></div>
         </div>
       </section>
 
